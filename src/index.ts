@@ -1,9 +1,12 @@
+/* eslint-disable no-unused-vars */
 import { ScreenName } from './constants';
+import { toUpperCaseFirstLetter } from './utils/valueUtil';
 
 const doGet = (e: any) => {
   const html = HtmlService.createTemplateFromFile('views/layouts/master');
   html.data = {
     viewFile: getViewFile(e.parameter.screen),
+    title: toUpperCaseFirstLetter(e.parameter.screen),
   };
   return html.evaluate();
 };

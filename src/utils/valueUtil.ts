@@ -27,3 +27,12 @@ export const number = (value?: number | string, isCurrency = false): string => {
   temp = numberWithComma(String(value));
   return temp.length > 0 ? `${prefix}${temp}` : '';
 };
+
+/**
+ * Capitalize first letter
+ * @param val
+ * @returns string
+ */
+export const toUpperCaseFirstLetter = (val: string): string => {
+  return val.charAt(0).toUpperCase() + val.slice(1);
+};
