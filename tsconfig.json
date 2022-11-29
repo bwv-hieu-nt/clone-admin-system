@@ -6,12 +6,16 @@
     "moduleResolution": "node",
     "types": ["google-apps-script"],
     "sourceMap": true,
+    "baseUrl": "src",
     "outDir": "dist",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "experimentalDecorators": true,
+    "paths": {
+      "*": ["node_modules/*"]
+    }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules"]
