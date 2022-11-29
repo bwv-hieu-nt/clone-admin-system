@@ -1,0 +1,46 @@
+import { ScreenName } from './constants';
+
+const doGet = (e: any) => {
+  const html = HtmlService.createTemplateFromFile('views/layouts/master');
+  html.data = {
+    viewFile: getViewFile(e.parameter.screen),
+  };
+  return html.evaluate();
+};
+
+const include = (file: string) => {
+  return HtmlService.createHtmlOutputFromFile(file).getContent();
+};
+
+const render = (file = null, title = '', argObj = {}) => {
+  let initPage = 'views/layouts/master';
+  if (file) {
+    initPage = 'views/' + file;
+  }
+  const html = HtmlService.createTemplateFromFile(initPage);
+  html.data = argObj;
+  return html.evaluate().setTitle(title);
+};
+
+const content = (file: string) => {
+  const initPage = 'views/' + file;
+  if (!file) {
+    Logger.log('Page not found!');
+  }
+  return HtmlService.createHtmlOutputFromFile(initPage).getContent();
+};
+
+const getViewFile = (screen: string) => {
+  let file = null;
+  switch (screen) {
+    case ScreenName.dashboard:
+      file = 'views/dashboard/index';
+      break;
+    case ScreenName.accounting:
+      file = 'views/accounting/output';
+      break;
+    default:
+      file = 'views/dashboard/index';
+  }
+  return file;
+};
