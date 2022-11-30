@@ -34,5 +34,5 @@ export const number = (value?: number | string, isCurrency = false): string => {
  * @returns string
  */
 export const toUpperCaseFirstLetter = (val: string): string => {
-  return val.charAt(0).toUpperCase() + val.slice(1);
+  return !isEmpty(val) ? val.charAt(0).toUpperCase() + val.slice(1) : val;
 };

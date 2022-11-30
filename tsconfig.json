@@ -1,11 +1,10 @@
 {
   "compilerOptions": {
-    "target": "esnext",
+    "target": "ESNext",
     "lib": ["esnext"],
-    "module": "commonjs",
+    "module": "CommonJS",
     "moduleResolution": "node",
     "types": ["google-apps-script"],
-    "sourceMap": true,
     "baseUrl": "src",
     "outDir": "dist",
     "allowSyntheticDefaultImports": true,
@@ -13,10 +12,11 @@
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "experimentalDecorators": true,
+    "newLine": "lf",
     "paths": {
       "*": ["node_modules/*"]
     }
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules"],
 }

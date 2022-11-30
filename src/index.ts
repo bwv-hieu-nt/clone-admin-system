@@ -26,11 +26,10 @@ const render = (file = null, title = '', argObj = {}) => {
 };
 
 const content = (file: string) => {
-  const initPage = 'views/' + file;
   if (!file) {
     Logger.log('Page not found!');
   }
-  return HtmlService.createHtmlOutputFromFile(initPage).getContent();
+  return HtmlService.createHtmlOutputFromFile(file).getContent();
 };
 
 const getViewFile = (screen: string) => {
@@ -47,3 +46,9 @@ const getViewFile = (screen: string) => {
   }
   return file;
 };
+
+global.doGet = doGet;
+global.include = include;
+global.render = render;
+global.content = content;
+global.getViewFile = getViewFile;
