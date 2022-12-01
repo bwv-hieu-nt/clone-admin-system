@@ -30,7 +30,7 @@ module.exports = {
       patterns: [
         { from: './src/appsscript.json', to: './' },
         { from: './src/views', to: './views' },
-        { from: './src/public', to: './public' }
+        { from: './src/public', to: './public' },
       ]
     }),
   ]

@@ -6,7 +6,7 @@ import { isEmpty } from '../libs';
  * Date to string with format by literal
  * @param date
  * @param format
- * @returns string
+ * @returns
  */
 export const date2String = (date: string, format = 'YYYY-MM-DD'): string => {
   const locale = 'en';
@@ -36,7 +36,7 @@ export const date2String = (date: string, format = 'YYYY-MM-DD'): string => {
  * Date locale to string
  * @param date
  * @param locale
- * @returns string
+ * @returns
  */
 export const dateLocale2String = (date: string, locale = 'en'): string => {
   const now = !isEmpty(date) ? new Date(date) : new Date();

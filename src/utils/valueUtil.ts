@@ -3,7 +3,7 @@ import { isEmpty, isNil } from '../libs';
 /**
  * Format number with comma
  * @param val
- * @returns string
+ * @returns
  */
 export const numberWithComma = (val: string): string => {
   if (isNil(String(val))) {
@@ -16,7 +16,7 @@ export const numberWithComma = (val: string): string => {
  * Format number with currency
  * @param value
  * @param isCurrency
- * @returns string
+ * @returns
  */
 export const number = (value?: number | string, isCurrency = false): string => {
   if (isEmpty(String(value))) {
@@ -31,7 +31,7 @@ export const number = (value?: number | string, isCurrency = false): string => {
 /**
  * Capitalize first letter
  * @param val
- * @returns string
+ * @returns
  */
 export const toUpperCaseFirstLetter = (val: string): string => {
   return !isEmpty(val) ? val.charAt(0).toUpperCase() + val.slice(1) : val;

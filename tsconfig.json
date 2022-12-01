@@ -13,6 +13,7 @@
     "strict": true,
     "experimentalDecorators": true,
     "newLine": "lf",
+    "allowJs": true,
     "paths": {
       "*": ["node_modules/*"]
     }

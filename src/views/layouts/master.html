@@ -7,32 +7,38 @@
     <title><?!= data.title ?> - Admin System</title>
     <meta name="theme-color" content="#ffffff">
     <!-- Core styles-->
-    <?!= include('public/css/core/bootstrap.min.css'); ?>
-    <?!= include('public/css/core/bootstrap-datepicker.min.css'); ?>
-    <?!= include('public/css/core/simplebar.css'); ?>
-    <?!= include('public/css/core/style.css'); ?>
+    <?!= getContent('public/css/core/bootstrap.min.css'); ?>
+    <?!= getContent('public/css/core/bootstrap-datepicker.min.css'); ?>
+    <?!= getContent('public/css/core/simplebar.css'); ?>
+    <?!= getContent('public/css/core/style.css'); ?>
     <!-- Icons CoreUI -->
     <link rel="stylesheet" href="https://unpkg.com/@coreui/icons@2.0.0-beta.3/css/free.min.css" />
     <link rel="stylesheet" href="https://unpkg.com/@coreui/icons@2.0.0-beta.3/css/brand.min.css" />
     <link rel="stylesheet" href="https://unpkg.com/@coreui/icons@2.0.0-beta.3/css/flag.min.css" />
+    <?!= stackCss(data.collectionStyleCss); ?>
   </head>
   <body>
-    <?!= include('views/partials/sidebar'); ?>
+    <? 
+      const url = getUrl(); 
+      const viewFile = data.viewFile;
+    ?>
+    <?!= include('views/partials/sidebar', { url: url }); ?>
     <div class="wrapper d-flex flex-column min-vh-100 bg-light">
-      <?!= include('views/partials/header'); ?>
+      <?!= include('views/partials/header', { url: url, viewFile: viewFile, title: data.title }); ?>
       <div class="body flex-grow-1 px-3">
         <div class="container-lg">
-          <?!= content(data.viewFile) ?>
+          <?!= include(viewFile, { url: url }) ?>
         </div>
       </div>
     </div>
     <!-- Core JS -->
-    <?!= include('public/js/core/jquery-3.6.1.js'); ?>
-    <?!= include('public/js/core/bootstrap.min.js'); ?>
-    <?!= include('public/js/core/bootstrap-datepicker.min.js'); ?>
-    <?!= include('public/js/core/simplebar.min.js'); ?>
-    <?!= include('public/js/core/coreui.bundle.min.js'); ?>
-    <?!= include('public/js/core/main.js'); ?>
-    <?!= include('public/js/common.js'); ?>
+    <?!= getContent('public/js/core/jquery-3.6.1.js'); ?>
+    <?!= getContent('public/js/core/bootstrap.min.js'); ?>
+    <?!= getContent('public/js/core/bootstrap-datepicker.min.js'); ?>
+    <?!= getContent('public/js/core/simplebar.min.js'); ?>
+    <?!= getContent('public/js/core/coreui.bundle.min.js'); ?>
+    <?!= getContent('public/js/core/main.js'); ?>
+    <?!= getContent('public/js/common.js'); ?>
+    <?!= stackJs(data.collectionScriptJs); ?>
   </body>
 </html>
