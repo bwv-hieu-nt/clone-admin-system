@@ -15,6 +15,9 @@
     <link rel="stylesheet" href="https://unpkg.com/@coreui/icons@2.0.0-beta.3/css/free.min.css" />
     <link rel="stylesheet" href="https://unpkg.com/@coreui/icons@2.0.0-beta.3/css/brand.min.css" />
     <link rel="stylesheet" href="https://unpkg.com/@coreui/icons@2.0.0-beta.3/css/flag.min.css" />
+    <!-- Common styles -->
+    <?!= getContent('public/css/common.css'); ?>
+    <!-- Stack styles -->
     <?!= stackCss(data.collectionStyleCss); ?>
   </head>
   <body>
@@ -31,6 +34,9 @@
         </div>
       </div>
     </div>
+    <div id="loader-wrapper" style="display: none;">
+      <div class="loader"></div>
+    </div>
     <!-- Core JS -->
     <?!= getContent('public/js/core/jquery-3.6.1.js'); ?>
     <?!= getContent('public/js/core/bootstrap.min.js'); ?>
@@ -38,7 +44,9 @@
     <?!= getContent('public/js/core/simplebar.min.js'); ?>
     <?!= getContent('public/js/core/coreui.bundle.min.js'); ?>
     <?!= getContent('public/js/core/main.js'); ?>
+    <!-- Common JS -->
     <?!= getContent('public/js/common.js'); ?>
+    <!-- Stack JS -->
     <?!= stackJs(data.collectionScriptJs); ?>
   </body>
 </html>

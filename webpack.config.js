@@ -1,16 +1,25 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
+const glob = require('glob');
 const path = require('path');
 const GasPlugin = require('gas-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 
-module.exports = {
+function getEntries(pattern, folder) {
+  const entries = {};
+  glob.sync(pattern).forEach((file) => {
+    if (file.includes(folder)) {
+      const outputFileKey = path.basename(file);
+      if (!outputFileKey.includes('.d.ts')) {
+        entries[outputFileKey.replace('.ts', '')] = path.join(__dirname, file);
+      }
+    }
+  });
+  return entries;
+}
+
+var config = {
   mode: 'development',
-  entry: './src/index.ts',
   devtool: false,
-  output: {
-    filename: '[name].bundle.js',
-    path: path.join(__dirname, 'dist')
-  },
   module: {
     rules: [
       {
@@ -24,6 +33,15 @@ module.exports = {
       '.ts'
     ]
   },
+}
+
+var defaultConfig = Object.assign({}, config, {
+  name: 'default',
+  entry: './src/index.ts',
+  output: {
+    filename: '[name].bundle.js',
+    path: path.join(__dirname, 'dist')
+  },
   plugins: [
     new GasPlugin(),
     new CopyPlugin({
@@ -34,4 +52,18 @@ module.exports = {
       ]
     }),
   ]
-};
+});
+
+var servicesConfig = Object.assign({}, config, {
+  name: 'default',
+  entry: getEntries('./src/**/*.ts', 'src/services'),
+  output: {
+    filename: '[name].bundle.js',
+    path: path.join(__dirname, 'dist/services')
+  },
+  plugins: [new GasPlugin()]
+});
+
+module.exports = [
+  defaultConfig, servicesConfig
+];

@@ -1,4 +1,4 @@
-<form id="frm-accounting">
+<form id="frm-accounting" onsubmit="handleSubmit(this)">
   <div class="row">
     <div class="col-12">
       <div class="card mb-4">
@@ -10,10 +10,10 @@
             <div class="col-auto">
               <label>Target:</label>
             </div>
-            <div class="col-2">
+            <div class="col-auto">
               <input type="text" class="datepicker-month" placeholder="mm/yyyy" name="target" id="target" autocomplete="off">
             </div>
-            <div class="col-2">
+            <div class="col-auto">
               <button class="btn btn-secondary" type="submit" id="btn-output">Output</button>
             </div>
           </div>

@@ -117,8 +117,7 @@ export const collectScriptJs = (screen: string) => {
  * @returns
  */
 export const stackCss = (collections: Array<string>) => {
-  const stack = mapContentToStack(collections);
-  return stack;
+  return mapContentToStack(collections);
 };
 
 /**
@@ -127,8 +126,7 @@ export const stackCss = (collections: Array<string>) => {
  * @returns
  */
 export const stackJs = (collections: Array<string>) => {
-  const stack = mapContentToStack(collections);
-  return stack;
+  return mapContentToStack(collections);
 };
 
 /**

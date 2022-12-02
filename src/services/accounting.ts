@@ -1,3 +1,6 @@
-const handleOutput = (target: string) => {
-  Logger.log(target);
+const handleOutput = (formObject: any) => {
+  Logger.log(formObject);
+  return true;
 };
+
+global.handleOutput = handleOutput;

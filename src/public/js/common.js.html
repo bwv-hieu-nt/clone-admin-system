@@ -1,5 +1,57 @@
 <script>
   $(function () {
+    var _common = {};
+    var _messages = {};
+    $.extend(window, {
+      _common: _common,
+      _messages: _messages,
+    });
+
+    /**
+     * Show loader
+     * @param isShow
+     */
+    function showLoader(isShow = true) {
+      if (isShow) {
+        $('#loader-wrapper').show();
+      } else {
+        $('#loader-wrapper').hide();
+      }
+    }
+    _common.showLoader = showLoader;
+
+    /**
+     * Show success
+     * @param mess
+     */
+    function showSuccess(mess = null) {
+      alert(mess ? mess : 'Successful processing.');
+    }
+    _common.showSuccess = showSuccess;
+
+    /**
+     * Show error
+     * @param err 
+     */
+    function showError(err) {
+      console.log(err);
+      alert('An error has occurred, please try again.');
+    }
+    _common.showError = showError;
+
+    /**
+     * Prevent form submit
+     */
+    function preventFormSubmit() {
+      const forms = $('form');
+      for (const i = 0; i < forms.length; i++) {
+        forms[i].addEventListener('submit', function (event) {
+          event.preventDefault();
+        });
+      }
+    }
+    _common.preventFormSubmit = preventFormSubmit;
+
     $('.datepicker-month').datepicker({
       format: 'mm/yyyy',
       autoclose: true,
