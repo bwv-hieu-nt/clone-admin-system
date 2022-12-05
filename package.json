@@ -4,6 +4,9 @@
   "main": "index.js",
   "repository": "https://github.com/BWV-Admin/admin-system.git",
   "author": "Briswell Vietnam.",
+  "contributors": [
+    "hieu.nt@briswell-vn.com"
+  ],
   "license": "UNLICENSED",
   "scripts": {
     "build": "rimraf dist && webpack",

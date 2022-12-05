@@ -1,5 +1,10 @@
 import Spreadsheet = GoogleAppsScript.Spreadsheet.Spreadsheet;
+import { DefaultRange } from '../constants/sheets';
+import { ISheetDataObject } from '../interfaces/sheets';
 import { getEnvConfig } from './scriptUtil';
+
+const NUMBER_CELL_COLUMN = 1;
+const COUNT_ROW = 1;
 
 /**
  * Get spreadsheet by id
@@ -15,17 +20,100 @@ export const getSpreadsheet = () => {
 
 /**
  * Get sheet by name sheet
- * @param nameSheet
+ * @param sheetName
  * @returns
  */
-export const getSheet = (nameSheet?: string) => {
+export const getSheet = (sheetName?: string) => {
   try {
     const spreadsheet: Spreadsheet | undefined = getSpreadsheet();
-    const sheet = nameSheet
-      ? spreadsheet?.getSheetByName(nameSheet)
+    const sheet = sheetName
+      ? spreadsheet?.getSheetByName(sheetName)
       : spreadsheet?.getSheets()[0];
     return sheet ? spreadsheet?.setActiveSheet(sheet) : null;
   } catch (err) {
     Logger.log(err);
   }
+};
+
+/**
+ * Get sheet data
+ * @param sheetName
+ * @returns
+ */
+export const getSheetData = (sheetName: string) => {
+  return formatSheetDataToObject(sheetName);
+};
+
+/**
+ * Format sheet data to object
+ * @param sheetName
+ * @returns
+ */
+const formatSheetDataToObject = (sheetName: string) => {
+  const sheet = getSheet(sheetName);
+  const data: ISheetDataObject[] = [];
+  if (sheet) {
+    let headerRows = getHeaderRows(sheetName)[0];
+    headerRows = headerRows.map((item) => {
+      return item.replace(/\s+/g, '_');
+    });
+    const contentRows = getContentRows(sheetName);
+    for (let r = 0; r < contentRows.length; r++) {
+      const row = contentRows[r];
+      const record: ISheetDataObject = {
+        row: r + DefaultRange.rowContent,
+        data: {},
+      };
+      for (const col in headerRows) {
+        // eslint-disable-next-line no-prototype-builtins
+        if (headerRows.hasOwnProperty(col)) {
+          record.data[headerRows[col]] = row[col];
+        }
+      }
+      data.push(record);
+    }
+  }
+  return data;
+};
+
+/**
+ * Get header row
+ * @param sheetName
+ * @returns
+ */
+const getHeaderRows = (sheetName: string) => {
+  const sheet = getSheet(sheetName);
+  let result: any[][] = [];
+  if (sheet) {
+    result = sheet
+      .getRange(
+        DefaultRange.rowHeader,
+        NUMBER_CELL_COLUMN,
+        COUNT_ROW,
+        sheet.getLastColumn(),
+      )
+      .getValues();
+  }
+  return result;
+};
+
+/**
+ * Get content row
+ * @param sheetName
+ * @returns
+ */
+const getContentRows = (sheetName: string) => {
+  const sheet = getSheet(sheetName);
+  let result: any[][] = [];
+  if (sheet && sheet.getDataRange().getValues().length > 1) {
+    result = sheet
+      .getRange(
+        DefaultRange.rowContent,
+        NUMBER_CELL_COLUMN,
+        sheet.getLastRow() - DefaultRange.rowHeader,
+        sheet.getLastColumn(),
+      )
+      .getValues();
+  }
+  return result;
 };

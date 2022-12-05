@@ -1,6 +1,6 @@
 import { FormatDate, Locales } from '../constants';
 import { IFormatToParts } from '../interfaces';
-import { isEmpty } from '../libs';
+import { isEmpty } from '../libs/lodashLib';
 
 /**
  * Date to string with format by literal
