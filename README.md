@@ -1,4 +1,6 @@
 # Admin System
+<!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
+<a name="readme-top"></a>
 
 <details>
   <summary>Table of Contents</summary>
@@ -38,6 +40,8 @@
 - [Node.js](https://nodejs.org/)
 - [TypeScript](http://www.typescriptlang.org/)
 - [google/clasp](https://github.com/google/clasp)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Getting Started
 ### Prerequisites
@@ -82,9 +86,29 @@ yarn clasp create [scriptTitle]
 * Run "yarn push" or run "yarn build" && "yarn clasp push"
 * Run "yarn open" or run "yarn clasp open"
 
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
 ## Configure GAS environment
+Set docs, sheets and drive ID in config/env.js (reference env.js.example, remove .example before push)
+
+Reference link: https://docs.google.com/spreadsheets/d/18O7RduAzHCI4Wx14uS0nOMWmIZ90PaQI2Rzab87gtLk/edit#gid=0
+
+| Variable                 | Note            |
+| ------------------------ | --------------- |
+| PROJECT_LIST_SHEET_ID    | ID spreadsheets |
+| CONTRACT_FORMAT_DOC_ID   | ID document     |
+| ACCEPTANCE_FORMAT_DOC_ID | ID document     |
+| BWJ_CONTRACT_FOLDER_ID   | ID drive folder |
+| BILLING_ORDER_ID         | ID drive folder |
+
+
+
 * Check script properties (environment's variables)
-  <img src="./images/script-properties.png"/>
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(Scripts properties will be saved during deployment)
+
+<img src="./images/script-properties.png"/>
+
 * Test deployments
   <img src="./images/test-deployments-1.png"/><br/>
   <img src="./images/test-deployments-2.png"/>
@@ -92,12 +116,18 @@ yarn clasp create [scriptTitle]
   <img src="./images/new-deployment-1.png"/><br/>
   <img src="./images/new-deployment-2.png"/>
 
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
 ## Advanced
 ### Using Es6 with Apps Script
-[Using Es6 with Apps Script](http://ramblings.mcpher.com/Home/excelquirks/gassnips/es6shim)
+[Using Es6 with Apps Script](https://www.w3schools.com/js/js_es6.asp)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Documentation
 This project includes a `docs` folder with more details on:
 
 1. [Architecture](docs/architecture.md)
 2. [Rules-coding](docs/rules-coding.md)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>

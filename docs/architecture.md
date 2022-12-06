@@ -6,12 +6,12 @@
   - [`dist`](#dist)
   - [`docs`](#docs)
   - [`src`](#src)
+    - [`common`](#common)
     - [`constants`](#constants)
     - [`interfaces`](#interfaces)
     - [`libs`](#libs)
     - [`public`](#public)
     - [`services`](#services)
-    - [`shared`](#shared)
     - [`utils`](#utils)
     - [`views`](#views)
     - [`appsscript.json`](#appsscriptjson)
@@ -35,7 +35,7 @@ Settings environment like ID of docs, sheets, drive and clasp-client.
 
 ## `dist`
 
-This folder contains file html/css/js and bundle file from index.ts and files of services folder.
+This folder contains file html/css/js, bundle file from index.ts and files of services folder.
 
 ## `docs`
 
@@ -115,4 +115,4 @@ The presence of a [tsconfig.json](https://www.typescriptlang.org/docs/handbook/t
 
 ## `webpack.config.js`
 
-[webpack](https://webpack.js.org/concepts) is a static module bundler for modern JavaScript applications
+[webpack](https://webpack.js.org/concepts) is a static module bundler for modern JavaScript applications.
