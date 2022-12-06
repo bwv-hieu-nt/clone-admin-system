@@ -36,7 +36,7 @@ const doGet = (e: any) => {
  */
 const breadcrumb = (viewFile: string) => {
   const output = HtmlService.createHtmlOutput(
-    '<li class="breadcrumb-item"><span>Home</span></li>',
+    '<li class="breadcrumb-item"><span class="fw-bold">Home</span></li>',
   );
   if (viewFile) {
     const lstView = viewFile.split('/');
