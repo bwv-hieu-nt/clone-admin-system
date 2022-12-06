@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+import { ScreenName } from './constants';
 import {
   collectScriptJs,
   collectStyleCss,
@@ -11,18 +12,18 @@ import {
   stackJs,
 } from './utils/appsscriptUtil';
 import { saveScriptProperties } from './utils/scriptUtil';
-import { toUpperCaseFirstLetter } from './utils/valueUtil';
+import { isEmpty, toUpperCaseFirstLetter } from './utils/valueUtil';
 
 const doGet = (e: any) => {
   saveScriptProperties();
   const html = HtmlService.createTemplateFromFile('views/layouts/master');
+  const screen = checkRoute(e.parameter.screen);
   html.data = {
     viewFile: getViewFile(e.parameter.screen),
-    title: toUpperCaseFirstLetter(
-      e.parameter.screen ? e.parameter.screen : 'dashboard',
-    ),
-    collectionStyleCss: collectStyleCss(e.parameter.screen),
-    collectionScriptJs: collectScriptJs(e.parameter.screen),
+    originalTitle: screen,
+    title: toUpperCaseFirstLetter(screen),
+    collectionStyleCss: collectStyleCss(screen),
+    collectionScriptJs: collectScriptJs(screen),
   };
   return html.evaluate();
 };
@@ -54,6 +55,23 @@ const breadcrumb = (viewFile: string) => {
     });
   }
   return output.getContent();
+};
+
+/**
+ * Check router
+ * @param screen
+ * @returns
+ */
+const checkRoute = (screen: string) => {
+  let outputScreen = '';
+  if (isEmpty(screen)) {
+    outputScreen = 'dashboard';
+  } else if (Object.values(ScreenName).includes(<ScreenName>screen)) {
+    outputScreen = screen;
+  } else {
+    outputScreen = '404';
+  }
+  return outputScreen;
 };
 
 global.doGet = doGet;

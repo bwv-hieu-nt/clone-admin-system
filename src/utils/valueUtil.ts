@@ -1,4 +1,10 @@
-import { isEmpty, isNil } from '../libs/lodashLib';
+import { isNil } from '../libs/lodashLib';
+
+export function isEmpty(val: any): boolean {
+  return val === undefined || val === null || val == null || val.length <= 0
+    ? true
+    : false;
+}
 
 /**
  * Format number with comma

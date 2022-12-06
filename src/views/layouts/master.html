@@ -27,7 +27,7 @@
     ?>
     <?!= include('views/partials/sidebar', { url: url }); ?>
     <div class="wrapper d-flex flex-column min-vh-100 bg-light">
-      <?!= include('views/partials/header', { url: url, viewFile: viewFile, title: data.title }); ?>
+      <?!= include('views/partials/header', { url: url, viewFile: viewFile, title: data.title, originalTitle: data.originalTitle }); ?>
       <div class="body flex-grow-1 px-3">
         <div class="container-lg">
           <?!= include(viewFile, { url: url }) ?>
@@ -43,7 +43,6 @@
     <?!= getContent('public/js/core/bootstrap-datepicker.min.js'); ?>
     <?!= getContent('public/js/core/simplebar.min.js'); ?>
     <?!= getContent('public/js/core/coreui.bundle.min.js'); ?>
-    <?!= getContent('public/js/core/main.js'); ?>
     <!-- Common JS -->
     <?!= getContent('public/js/common.js'); ?>
     <!-- Stack JS -->

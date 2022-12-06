@@ -1,5 +1,6 @@
+import collectionFile from '../common/collectionFile';
 import { ScreenName } from '../constants';
-import collectionFile from '../shared/collectionFile';
+import { isEmpty } from '../utils/valueUtil';
 
 /**
  * Include template html by content
@@ -54,15 +55,14 @@ export const getContent = (file: string) => {
  */
 export const getViewFile = (screen: string) => {
   let pathFile = null;
-  switch (screen) {
-    case ScreenName.dashboard:
-      pathFile = 'views/dashboard/index';
-      break;
-    case ScreenName.accounting:
-      pathFile = 'views/accounting/index';
-      break;
-    default:
-      pathFile = 'views/dashboard/index';
+  if (isEmpty(screen)) {
+    pathFile = 'views/dashboard/index';
+  } else if (screen === ScreenName.dashboard) {
+    pathFile = 'views/dashboard/index';
+  } else if (screen === ScreenName.accounting) {
+    pathFile = 'views/accounting/index';
+  } else {
+    pathFile = 'views/errors/404';
   }
   return pathFile;
 };

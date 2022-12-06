@@ -1,10 +1,20 @@
+<?
+  let dataUrl = data.url;
+  if (data.originalTitle !== 'dashboard') {
+    dataUrl += '?screen=' + data.originalTitle;
+  }
+?>
 <header class="header header-sticky mb-4">
   <div class="container-fluid justify-content-start">
-    <button class="header-toggler px-md-0 me-md-3" type="button" onclick="coreui.Sidebar.getInstance(document.querySelector('#sidebar')).toggle()">
+    <button class="header-toggler px-md-0 me-md-3" type="button" id="header-toggler">
       <i class="icon icon-lg cil-menu"></i>
     </button>
     <ul class="header-nav d-none d-md-flex">
-      <li class="nav-item"><a class="nav-link" href="<?= data.url ?>"><?!= data.title ?></a></li>
+      <li class="nav-item">
+        <a class="nav-link" href="<?= dataUrl ?>">
+          <?!= data.title ?>
+        </a>
+      </li>
     </ul>
   </div>
   <div class="header-divider"></div>
