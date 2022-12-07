@@ -27,7 +27,7 @@
     ?>
     <?!= include('views/partials/sidebar', { url: url }); ?>
     <div class="wrapper d-flex flex-column min-vh-100 bg-light">
-      <?!= include('views/partials/header', { url: url, viewFile: viewFile, title: data.title, originalTitle: data.originalTitle }); ?>
+      <?!= include('views/partials/header', { url: url, viewFile: viewFile, title: data.title }); ?>
       <div class="body flex-grow-1 px-3">
         <div class="container-lg">
           <?!= include(viewFile, { url: url }) ?>
