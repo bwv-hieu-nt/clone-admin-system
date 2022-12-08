@@ -55,3 +55,23 @@ export const getDriveIdDestinationByFolderName = (
   }
   return null;
 };
+
+/**
+ * Get drive id by path folder
+ * @param rootFolderId : contract/briswell_JP_VN/FY2022/202205 -> get folder id from contract
+ * @param path : briswell_JP_VN/FY2022/202205
+ * @returns
+ */
+export const getDriveIdByPathFolder = (rootFolderId: string, path: string) => {
+  const pathSplit = path.split('/');
+  let driveId = '';
+  let driveApp = DriveApp.getFolderById(rootFolderId);
+  for (const folderName of pathSplit) {
+    if (driveId !== '') {
+      driveApp = DriveApp.getFolderById(driveId);
+    }
+    const folders = driveApp.getFolders();
+    driveId = getDriveIdByFolderName(folders, folderName) || '';
+  }
+  return driveId;
+};

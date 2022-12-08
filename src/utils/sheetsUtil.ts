@@ -2,6 +2,7 @@ import Spreadsheet = GoogleAppsScript.Spreadsheet.Spreadsheet;
 import { DefaultRange } from '../constants/sheets';
 import { ISheetDataObject } from '../interfaces/sheets';
 import { getEnvConfig } from './scriptUtil';
+import { isEmpty } from './valueUtil';
 
 const NUMBER_CELL_COLUMN = 1;
 const COUNT_ROW = 1;
@@ -38,10 +39,65 @@ export const getSheet = (sheetName?: string) => {
 /**
  * Get sheet data
  * @param sheetName
+ * @param headerContent
  * @returns
  */
-export const getSheetData = (sheetName: string) => {
-  return formatSheetDataToObject(sheetName);
+export const getSheetData = (sheetName: string, headerContent = false) => {
+  const data = formatSheetDataToObject(sheetName);
+  if (headerContent) {
+    const headerData = !isEmpty(data) ? data.shift() : [];
+    return {
+      header: headerData,
+      content: data,
+    };
+  }
+  return data;
+};
+
+/**
+ * Get sheet data group by value of key field
+ * @param datas
+ * @param keyField
+ * @returns
+ */
+export const getSheetDataGrouByKeyField = (
+  datas: ISheetDataObject[],
+  keyField: string,
+) => {
+  const result: ISheetDataObject[] = [];
+  for (const data of datas) {
+    if (result.length === 0) {
+      result.push({
+        row: data.row,
+        data: {
+          ...data.data,
+          common: [],
+        },
+      });
+    } else {
+      let isSame = false;
+      for (const r of result) {
+        if (r.data[keyField] === data.data[keyField]) {
+          r.data.common.push({
+            row: data.row,
+            data: data.data,
+          });
+          isSame = true;
+          break;
+        }
+      }
+      if (!isSame) {
+        result.push({
+          row: data.row,
+          data: {
+            ...data.data,
+            common: [],
+          },
+        });
+      }
+    }
+  }
+  return result;
 };
 
 /**
@@ -55,7 +111,7 @@ const formatSheetDataToObject = (sheetName: string) => {
   if (sheet) {
     let headerRows = getHeaderRows(sheetName)[0];
     headerRows = headerRows.map((item) => {
-      return item.replace(/\s+/g, '_');
+      return item.replace(/\s+/g, '_').toLowerCase();
     });
     const contentRows = getContentRows(sheetName);
     for (let r = 0; r < contentRows.length; r++) {

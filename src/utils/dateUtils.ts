@@ -3,6 +3,26 @@ import { IFormatToParts } from '../interfaces';
 import { isEmpty } from '../utils/valueUtil';
 
 /**
+ * Format date
+ * @param date
+ * @param timeZone
+ * @param format
+ * @returns
+ */
+export const formatDate = (
+  date: string,
+  timeZone = 'GMT+07',
+  format = 'YYYY-MM-DD',
+): string => {
+  const now = new Date(date);
+  if (now instanceof Date) {
+    return Utilities.formatDate(now, timeZone, format);
+  } else {
+    return '';
+  }
+};
+
+/**
  * Date to string with format by literal
  * @param date
  * @param format
