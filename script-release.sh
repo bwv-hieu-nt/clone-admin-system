@@ -34,8 +34,9 @@ if test $? -eq 0; then
   rm .clasp.json
   cp "./config/${CONFIG_FILE}" .clasp.json
 
-  npx clasp login
-  npx clasp push
-  npx clasp logout
+  yarn build
+  yarn clasp login
+  yarn clasp push
+  yarn clasp logout
   echo "Finished release"
 fi
