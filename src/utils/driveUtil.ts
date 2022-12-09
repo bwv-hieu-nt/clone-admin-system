@@ -1,4 +1,5 @@
 import FolderIterator = GoogleAppsScript.Drive.FolderIterator;
+import { isEmpty } from './valueUtil';
 
 /**
  * Get drive folder
@@ -24,7 +25,7 @@ export const getDriveIdByFolderName = (
   folderName: string,
 ) => {
   try {
-    let driveId = null;
+    let driveId = '';
     while (folders.hasNext()) {
       const folder = folders.next();
       if (folder.getName() === folderName) {
@@ -47,31 +48,59 @@ export const getDriveIdByFolderName = (
 export const getDriveIdDestinationByFolderName = (
   driveId: string,
   folderName: string,
-) => {
+): string => {
   const driveFolder = getDriveFolder(driveId);
+  let result = '';
   if (driveFolder) {
     const folders = driveFolder.getFolders();
-    return getDriveIdByFolderName(folders, folderName);
+    result = getDriveIdByFolderName(folders, folderName) || '';
   }
-  return null;
+  return result;
 };
 
 /**
  * Get drive id by path folder
  * @param rootFolderId : contract/briswell_JP_VN/FY2022/202205 -> get folder id from contract
- * @param path : briswell_JP_VN/FY2022/202205
+ * @param pathFolder : briswell_JP_VN/FY2022/202205
  * @returns
  */
-export const getDriveIdByPathFolder = (rootFolderId: string, path: string) => {
-  const pathSplit = path.split('/');
-  let driveId = '';
-  let driveApp = DriveApp.getFolderById(rootFolderId);
+export const getDriveIdByPathFolder = (
+  rootFolderId: string,
+  pathFolder: string,
+): string => {
+  const pathSplit = pathFolder.split('/');
+  let driveId = rootFolderId;
   for (const folderName of pathSplit) {
-    if (driveId !== '') {
-      driveApp = DriveApp.getFolderById(driveId);
-    }
+    const driveApp = DriveApp.getFolderById(driveId);
     const folders = driveApp.getFolders();
     driveId = getDriveIdByFolderName(folders, folderName) || '';
   }
   return driveId;
+};
+
+/**
+ * Check and create path folder
+ * @param rootFolderId : contract/briswell_JP_VN/FY2022/202205 -> get folder id from contract
+ * @param pathFolder : briswell_JP_VN/FY2022/202205
+ */
+export const checkAndCreatePathFolder = (
+  rootFolderId: string,
+  pathFolder: string,
+): void => {
+  try {
+    const pathSplit = pathFolder.split('/');
+    let driveId = rootFolderId;
+    for (const folderName of pathSplit) {
+      const driveApp = DriveApp.getFolderById(driveId);
+      const folders = driveApp.getFolders();
+      const renewDriveId = getDriveIdByFolderName(folders, folderName) || '';
+      if (isEmpty(renewDriveId)) {
+        driveApp.createFolder(folderName);
+      } else {
+        driveId = renewDriveId;
+      }
+    }
+  } catch (err) {
+    Logger.log(err);
+  }
 };

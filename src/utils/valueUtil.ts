@@ -1,7 +1,12 @@
 import { isNil } from '../libs/lodashLib';
 
 export function isEmpty(val: any): boolean {
-  return val === undefined || val === null || val == null || val.length <= 0
+  return val === undefined ||
+    val === null ||
+    val == null ||
+    val === '' ||
+    val == '' ||
+    val.length <= 0
     ? true
     : false;
 }
