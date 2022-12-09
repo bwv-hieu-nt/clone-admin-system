@@ -16,6 +16,7 @@ export const getSpreadsheet = () => {
     return SpreadsheetApp.openById(getEnvConfig()?.PROJECT_LIST_SHEET_ID || '');
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 
@@ -26,13 +27,17 @@ export const getSpreadsheet = () => {
  */
 export const getSheet = (sheetName?: string) => {
   try {
-    const spreadsheet: Spreadsheet | undefined = getSpreadsheet();
-    const sheet = sheetName
-      ? spreadsheet?.getSheetByName(sheetName)
-      : spreadsheet?.getSheets()[0];
-    return sheet ? spreadsheet?.setActiveSheet(sheet) : null;
+    const spreadsheet: Spreadsheet | undefined | boolean = getSpreadsheet();
+    if (spreadsheet) {
+      const sheet = sheetName
+        ? spreadsheet?.getSheetByName(sheetName)
+        : spreadsheet?.getSheets()[0];
+      return sheet ? spreadsheet?.setActiveSheet(sheet) : null;
+    }
+    return null;
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 
@@ -43,7 +48,7 @@ export const getSheet = (sheetName?: string) => {
  * @returns
  */
 export const getSheetData = (sheetName: string, headerContent = false) => {
-  const data = formatSheetDataToObject(sheetName);
+  const data = sheetDataToObject(sheetName);
   if (headerContent) {
     const headerData = !isEmpty(data) ? data.shift() : [];
     return {
@@ -71,14 +76,14 @@ export const getSheetDataGrouByKeyField = (
         row: data.row,
         data: {
           ...data.data,
-          common: [],
+          group: [],
         },
       });
     } else {
       let isSame = false;
       for (const r of result) {
         if (r.data[keyField] === data.data[keyField]) {
-          r.data.common.push({
+          r.data.group.push({
             row: data.row,
             data: data.data,
           });
@@ -91,7 +96,7 @@ export const getSheetDataGrouByKeyField = (
           row: data.row,
           data: {
             ...data.data,
-            common: [],
+            group: [],
           },
         });
       }
@@ -101,11 +106,11 @@ export const getSheetDataGrouByKeyField = (
 };
 
 /**
- * Format sheet data to object
+ * Sheet data to object
  * @param sheetName
  * @returns
  */
-const formatSheetDataToObject = (sheetName: string) => {
+const sheetDataToObject = (sheetName: string) => {
   const sheet = getSheet(sheetName);
   const data: ISheetDataObject[] = [];
   if (sheet) {

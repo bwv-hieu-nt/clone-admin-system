@@ -1,6 +1,6 @@
 import { isNil } from '../libs/lodashLib';
 
-export function isEmpty(val: any): boolean {
+export const isEmpty = (val: any): boolean => {
   return val === undefined ||
     val === null ||
     val == null ||
@@ -9,15 +9,15 @@ export function isEmpty(val: any): boolean {
     val.length <= 0
     ? true
     : false;
-}
+};
 
 /**
  * Format number with comma
  * @param val
  * @returns
  */
-export const numberWithComma = (val: string): string => {
-  if (isNil(String(val))) {
+export const numberWithComma = (val: string | number): string | number => {
+  if (isNil(val)) {
     return val;
   }
   return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -27,16 +27,29 @@ export const numberWithComma = (val: string): string => {
  * Format number with currency
  * @param value
  * @param isCurrency
+ * @param isSpace
  * @returns
  */
-export const number = (value?: number | string, isCurrency = false): string => {
-  if (isEmpty(String(value))) {
+export const number = (
+  value: string | number,
+  isCurrency = '￥',
+  isSpace = false,
+): string => {
+  if (isEmpty(value)) {
     return '';
   }
-  const prefix = isCurrency ? '￥' : '';
-  let temp = '';
-  temp = numberWithComma(String(value));
-  return temp.length > 0 ? `${prefix}${temp}` : '';
+  const space = isSpace ? ' ' : '';
+  const prefix = isCurrency;
+  const temp = numberWithComma(value);
+  let result = '';
+  if (String(temp).length > 0) {
+    if (isCurrency === '￥') {
+      result = `${prefix}${space}${temp}`;
+    } else {
+      result = `${temp}${space}${prefix}`;
+    }
+  }
+  return result;
 };
 
 /**

@@ -5,14 +5,14 @@ import { isEmpty } from '../utils/valueUtil';
 /**
  * Format date
  * @param date
- * @param timeZone
  * @param format
+ * @param timeZone
  * @returns
  */
 export const formatDate = (
   date: string,
+  format = 'YYYY/MM/dd',
   timeZone = 'GMT+07',
-  format = 'YYYY-MM-DD',
 ): string => {
   const now = new Date(date);
   if (now instanceof Date) {
@@ -28,7 +28,7 @@ export const formatDate = (
  * @param format
  * @returns
  */
-export const date2String = (date: string, format = 'YYYY-MM-DD'): string => {
+export const date2String = (date: string, format = 'YYYY/MM/DD'): string => {
   const locale = 'en';
   const now = !isEmpty(date) ? new Date(date) : new Date();
   const literal = format.includes('-') ? '-' : '/';
@@ -39,13 +39,13 @@ export const date2String = (date: string, format = 'YYYY-MM-DD'): string => {
   const day = new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(now);
   let result = '';
   switch (format) {
-    case FormatDate['YYYY-MM-DD']:
+    case FormatDate['YYYY-MM-DD'] || FormatDate['YYYY/MM/DD']:
       result = `${year}${literal}${month}${literal}${day}`;
       break;
-    case FormatDate['MM-DD-YYYY']:
+    case FormatDate['MM-DD-YYYY'] || FormatDate['MM/DD/YYYY']:
       result = `${month}${literal}${day}${literal}${year}`;
       break;
-    case FormatDate['DD-MM-YYYY']:
+    case FormatDate['DD-MM-YYYY'] || FormatDate['DD/MM/YYYY']:
       result = `${day}${literal}${month}${literal}${year}`;
       break;
   }
@@ -62,7 +62,7 @@ export const dateLocale2String = (date: string, locale = 'en'): string => {
   const now = !isEmpty(date) ? new Date(date) : new Date();
   const lstDate = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
-    month: 'long',
+    month: locale === 'en' ? 'long' : 'numeric',
     day: 'numeric',
   }).formatToParts(now);
   let result = '';
@@ -72,10 +72,13 @@ export const dateLocale2String = (date: string, locale = 'en'): string => {
         /* empty */
       }
       if (item.type === 'day') {
-        result = result + `Ngày ${item.value}` + ' ';
+        const dayVal = item.value.length === 1 ? `0${item.value}` : item.value;
+        result = result + `Ngày ${dayVal}` + ' ';
       }
       if (item.type === 'month') {
-        result = result + item.value + ' ';
+        const monthVal =
+          item.value.length === 1 ? `0${item.value}` : item.value;
+        result = result + `tháng ${monthVal}` + ' ';
       }
       if (item.type === 'year') {
         result = result + `năm ${item.value}`;

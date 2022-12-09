@@ -1,5 +1,3 @@
-import { getEnvConfig } from './scriptUtil';
-
 /**
  * Get document
  * @param docId
@@ -11,4 +9,13 @@ export const getDocument = (docId: string) => {
   } catch (err) {
     Logger.log(err);
   }
+};
+
+/**
+ * Format field pattern
+ * @param field
+ * @returns
+ */
+export const formatFieldPattern = (field: string) => {
+  return Utilities.formatString('{{%s}}', field);
 };
