@@ -3,79 +3,100 @@ import { isEmpty } from './valueUtil';
 
 /**
  * Get drive folder
- * @param driveId
+ * @param folderId
  * @returns
  */
-export const getDriveFolder = (driveId: string) => {
+export const getDriveFolder = (folderId: string) => {
   try {
-    return DriveApp.getFolderById(driveId);
+    return DriveApp.getFolderById(folderId);
   } catch (err) {
     Logger.log(err);
   }
 };
 
 /**
- * Get drive id by folder name
+ * Get drive file
+ * @param fileId
+ * @returns
+ */
+export const getDriveFile = (fileId: string) => {
+  try {
+    return DriveApp.getFileById(fileId);
+  } catch (err) {
+    Logger.log(err);
+  }
+};
+
+/**
+ * Get folder id by folder name
  * @param folders
  * @param folderName
  * @returns
  */
-export const getDriveIdByFolderName = (
+export const getFolderIdByFolderName = (
   folders: FolderIterator,
   folderName: string,
 ) => {
   try {
-    let driveId = '';
+    let folderId = '';
     while (folders.hasNext()) {
       const folder = folders.next();
       if (folder.getName() === folderName) {
-        driveId = folder.getId();
+        folderId = folder.getId();
         break;
       }
     }
-    return driveId;
+    return folderId;
   } catch (err) {
     Logger.log(err);
   }
 };
 
 /**
- * Get drive id of destination by folder name
- * @param driveId
+ * Get folder id of destination by folder name
+ * @param folderId
  * @param folderName
  * @returns
  */
-export const getDriveIdDestinationByFolderName = (
-  driveId: string,
+export const getFolderIdDestinationByFolderName = (
+  folderId: string,
   folderName: string,
-): string => {
-  const driveFolder = getDriveFolder(driveId);
-  let result = '';
-  if (driveFolder) {
-    const folders = driveFolder.getFolders();
-    result = getDriveIdByFolderName(folders, folderName) || '';
+) => {
+  try {
+    const driveFolder = getDriveFolder(folderId);
+    let result = '';
+    if (driveFolder) {
+      const folders = driveFolder.getFolders();
+      result = getFolderIdByFolderName(folders, folderName) || '';
+    }
+    return result;
+  } catch (err) {
+    Logger.log(err);
   }
-  return result;
 };
 
 /**
- * Get drive id by path folder
+ * Get folder id by path folder
  * @param rootFolderId : contract/briswell_JP_VN/FY2022/202205 -> get folder id from contract
  * @param pathFolder : briswell_JP_VN/FY2022/202205
  * @returns
  */
-export const getDriveIdByPathFolder = (
+export const getFolderIdByPathFolder = (
   rootFolderId: string,
   pathFolder: string,
-): string => {
-  const pathSplit = pathFolder.split('/');
-  let driveId = rootFolderId;
-  for (const folderName of pathSplit) {
-    const driveApp = DriveApp.getFolderById(driveId);
-    const folders = driveApp.getFolders();
-    driveId = getDriveIdByFolderName(folders, folderName) || '';
+) => {
+  try {
+    const pathSplit = pathFolder.split('/');
+    let folderId = rootFolderId;
+    for (const folderName of pathSplit) {
+      const driveApp = DriveApp.getFolderById(folderId);
+      const folders = driveApp.getFolders();
+      folderId = getFolderIdByFolderName(folders, folderName) || '';
+    }
+    return folderId;
+  } catch (err) {
+    Logger.log(err);
   }
-  return driveId;
 };
 
 /**
@@ -89,15 +110,15 @@ export const checkAndCreatePathFolder = (
 ): void => {
   try {
     const pathSplit = pathFolder.split('/');
-    let driveId = rootFolderId;
+    let folderId = rootFolderId;
     for (const folderName of pathSplit) {
-      const driveApp = DriveApp.getFolderById(driveId);
+      const driveApp = DriveApp.getFolderById(folderId);
       const folders = driveApp.getFolders();
-      const renewDriveId = getDriveIdByFolderName(folders, folderName) || '';
+      const renewDriveId = getFolderIdByFolderName(folders, folderName) || '';
       if (isEmpty(renewDriveId)) {
         driveApp.createFolder(folderName);
       } else {
-        driveId = renewDriveId;
+        folderId = renewDriveId;
       }
     }
   } catch (err) {

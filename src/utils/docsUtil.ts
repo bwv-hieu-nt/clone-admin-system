@@ -12,3 +12,12 @@ export const getDocument = (docId: string) => {
     Logger.log(err);
   }
 };
+
+/**
+ * Format field pattern
+ * @param field
+ * @returns
+ */
+export const formatFieldPattern = (field: string) => {
+  return Utilities.formatString('{{%s}}', field);
+};

@@ -11,6 +11,9 @@ export enum Locales {
 }
 
 export enum FormatDate {
+  'YYYY/MM/DD' = 'YYYY/MM/DD',
+  'DD/MM/YYYY' = 'DD/MM/YYYY',
+  'MM/DD/YYYY' = 'MM/DD/YYYY',
   'YYYY-MM-DD' = 'YYYY-MM-DD',
   'DD-MM-YYYY' = 'DD-MM-YYYY',
   'MM-DD-YYYY' = 'MM-DD-YYYY',

@@ -43,7 +43,7 @@ export const getSheet = (sheetName?: string) => {
  * @returns
  */
 export const getSheetData = (sheetName: string, headerContent = false) => {
-  const data = formatSheetDataToObject(sheetName);
+  const data = sheetDataToObject(sheetName);
   if (headerContent) {
     const headerData = !isEmpty(data) ? data.shift() : [];
     return {
@@ -71,14 +71,14 @@ export const getSheetDataGrouByKeyField = (
         row: data.row,
         data: {
           ...data.data,
-          common: [],
+          group: [],
         },
       });
     } else {
       let isSame = false;
       for (const r of result) {
         if (r.data[keyField] === data.data[keyField]) {
-          r.data.common.push({
+          r.data.group.push({
             row: data.row,
             data: data.data,
           });
@@ -91,7 +91,7 @@ export const getSheetDataGrouByKeyField = (
           row: data.row,
           data: {
             ...data.data,
-            common: [],
+            group: [],
           },
         });
       }
@@ -101,11 +101,11 @@ export const getSheetDataGrouByKeyField = (
 };
 
 /**
- * Format sheet data to object
+ * Sheet data to object
  * @param sheetName
  * @returns
  */
-const formatSheetDataToObject = (sheetName: string) => {
+const sheetDataToObject = (sheetName: string) => {
   const sheet = getSheet(sheetName);
   const data: ISheetDataObject[] = [];
   if (sheet) {
