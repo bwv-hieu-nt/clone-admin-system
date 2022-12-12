@@ -1,5 +1,5 @@
-import { FormatDate, Locales } from '../constants';
-import { IFormatToParts } from '../interfaces';
+import { FormatDate, Locales } from '../constants/common';
+import { IFormatToParts } from '../interfaces/common';
 import { isEmpty } from '../utils/valueUtil';
 
 /**
