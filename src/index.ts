@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import { ScreenName } from './constants';
+import { ScreenName } from './constants/common';
 import {
   collectScriptJs,
   collectStyleCss,

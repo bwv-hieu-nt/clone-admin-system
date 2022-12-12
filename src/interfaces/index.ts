@@ -1,2 +1,2 @@
-export * from './common';
-export * from './sheets';
+export * as commonType from './common';
+export * as sheetsType from './sheets';

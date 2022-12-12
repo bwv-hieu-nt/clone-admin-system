@@ -44,19 +44,24 @@ export const getSheet = (sheetName?: string) => {
 /**
  * Get sheet data
  * @param sheetName
- * @param headerContent
  * @returns
  */
-export const getSheetData = (sheetName: string, headerContent = false) => {
+export const getSheetData = (sheetName: string) => {
+  return sheetDataToObject(sheetName);
+};
+
+/**
+ * Get sheet data with header content
+ * @param sheetName
+ * @returns
+ */
+export const getSheetDataWithHeaderContent = (sheetName: string) => {
   const data = sheetDataToObject(sheetName);
-  if (headerContent) {
-    const headerData = !isEmpty(data) ? data.shift() : [];
-    return {
-      header: headerData,
-      content: data,
-    };
-  }
-  return data;
+  const headerData = !isEmpty(data) ? data.shift() : [];
+  return {
+    header: headerData,
+    content: data,
+  };
 };
 
 /**

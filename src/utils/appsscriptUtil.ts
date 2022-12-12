@@ -1,5 +1,5 @@
 import collectionFile from '../common/collectionFile';
-import { ScreenName } from '../constants';
+import { ScreenName } from '../constants/common';
 import { isEmpty } from '../utils/valueUtil';
 
 /**
