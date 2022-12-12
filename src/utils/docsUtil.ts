@@ -1,5 +1,3 @@
-import { getEnvConfig } from './scriptUtil';
-
 /**
  * Get document
  * @param docId
@@ -10,6 +8,7 @@ export const getDocument = (docId: string) => {
     return DocumentApp.openById(docId);
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 

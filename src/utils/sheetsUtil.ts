@@ -16,6 +16,7 @@ export const getSpreadsheet = () => {
     return SpreadsheetApp.openById(getEnvConfig()?.PROJECT_LIST_SHEET_ID || '');
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 
@@ -26,13 +27,17 @@ export const getSpreadsheet = () => {
  */
 export const getSheet = (sheetName?: string) => {
   try {
-    const spreadsheet: Spreadsheet | undefined = getSpreadsheet();
-    const sheet = sheetName
-      ? spreadsheet?.getSheetByName(sheetName)
-      : spreadsheet?.getSheets()[0];
-    return sheet ? spreadsheet?.setActiveSheet(sheet) : null;
+    const spreadsheet: Spreadsheet | undefined | boolean = getSpreadsheet();
+    if (spreadsheet) {
+      const sheet = sheetName
+        ? spreadsheet?.getSheetByName(sheetName)
+        : spreadsheet?.getSheets()[0];
+      return sheet ? spreadsheet?.setActiveSheet(sheet) : null;
+    }
+    return null;
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 

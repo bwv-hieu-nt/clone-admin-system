@@ -11,6 +11,7 @@ export const getDriveFolder = (folderId: string) => {
     return DriveApp.getFolderById(folderId);
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 
@@ -24,6 +25,7 @@ export const getDriveFile = (fileId: string) => {
     return DriveApp.getFileById(fileId);
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 
@@ -49,6 +51,7 @@ export const getFolderIdByFolderName = (
     return folderId;
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 
@@ -72,6 +75,7 @@ export const getFolderIdDestinationByFolderName = (
     return result;
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 
@@ -96,6 +100,7 @@ export const getFolderIdByPathFolder = (
     return folderId;
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
 
@@ -107,7 +112,7 @@ export const getFolderIdByPathFolder = (
 export const checkAndCreatePathFolder = (
   rootFolderId: string,
   pathFolder: string,
-): void => {
+) => {
   try {
     const pathSplit = pathFolder.split('/');
     let folderId = rootFolderId;
@@ -121,7 +126,9 @@ export const checkAndCreatePathFolder = (
         folderId = renewDriveId;
       }
     }
+    return true;
   } catch (err) {
     Logger.log(err);
+    return false;
   }
 };
