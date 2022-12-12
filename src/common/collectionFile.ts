@@ -1,4 +1,4 @@
-import { ScreenName } from '../constants';
+import { ScreenName } from '../constants/common';
 
 export default {
   css: {
