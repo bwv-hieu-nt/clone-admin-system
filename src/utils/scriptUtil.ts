@@ -1,5 +1,5 @@
 import env from '../../config/env.js';
-import { IEnvConfig } from '../interfaces';
+import { IEnvConfig } from '../interfaces/common';
 
 /**
  * Save script properties
