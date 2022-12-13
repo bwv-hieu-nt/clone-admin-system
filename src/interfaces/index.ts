@@ -1,5 +1,2 @@
-import * as common from './common';
-import * as sheets from './sheets';
-
-export const commonType = common;
-export const sheetsType = sheets;
+export * as commonType from './common';
+export * as sheetsType from './sheets';

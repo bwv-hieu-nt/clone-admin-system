@@ -1,5 +1,3 @@
-import * as common from './common';
-import * as sheets from './sheets';
-
-export const commonConstant = common;
-export const sheetsConstant = sheets;
+export * as commonConstant from './common';
+export * as driveConstant from './drive';
+export * as sheetsConstant from './sheets';
