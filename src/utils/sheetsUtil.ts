@@ -37,7 +37,7 @@ export const getSheet = (sheetName?: string) => {
     return null;
   } catch (err) {
     Logger.log(err);
-    return false;
+    return null;
   }
 };
 

@@ -51,7 +51,7 @@ export const getFolderIdByFolderName = (
     return folderId;
   } catch (err) {
     Logger.log(err);
-    return false;
+    return '';
   }
 };
 
@@ -75,7 +75,7 @@ export const getFolderIdDestinationByFolderName = (
     return result;
   } catch (err) {
     Logger.log(err);
-    return false;
+    return '';
   }
 };
 
@@ -100,7 +100,7 @@ export const getFolderIdByPathFolder = (
     return folderId;
   } catch (err) {
     Logger.log(err);
-    return false;
+    return '';
   }
 };
 
@@ -129,6 +129,18 @@ export const checkAndCreatePathFolder = (
     return true;
   } catch (err) {
     Logger.log(err);
-    return false;
+    return '';
   }
+};
+
+/**
+ * Export pdf
+ * @param folderId
+ * @param fileId
+ */
+export const exportPdf = (folderId: string, fileId: string) => {
+  const folder = DriveApp.getFolderById(folderId);
+  const template = DriveApp.getFileById(fileId);
+  const blob = template.getBlob().getAs('application/pdf');
+  folder.createFile(blob);
 };
