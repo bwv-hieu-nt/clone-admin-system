@@ -6,22 +6,20 @@
   function handleSubmit(formObject) {
     _common.showLoader();
     const targetVal = $('#target').val();
-    google.script.run.withSuccessHandler(onSuccess)
-      .withFailureHandler(onError)
+    google.script.run.withSuccessHandler(handleComplete)
       .handleOutput(formObject);
   }
 
-  function onSuccess() {
+  function handleComplete(response) {
     _common.showLoader(false);
-    setTimeout(function() {
-      _common.showSuccess();
-    }, 500);
-  }
-
-  function onError(err) {
-    _common.showLoader(false);
-    setTimeout(function() {
-      _common.showError(err);
-    }, 500);
+    if (response.isSuccess) {
+      setTimeout(function() {
+        _common.showSuccess();
+      }, 500);
+    } else {
+      setTimeout(function() {
+        _common.showError(response.errorMessage);
+      }, 500);
+    }
   }
 </script>

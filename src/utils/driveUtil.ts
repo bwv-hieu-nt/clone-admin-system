@@ -1,4 +1,5 @@
 import FolderIterator = GoogleAppsScript.Drive.FolderIterator;
+import { getSpreadsheet } from './sheetsUtil';
 import { isEmpty } from './valueUtil';
 
 /**
@@ -134,13 +135,87 @@ export const checkAndCreatePathFolder = (
 };
 
 /**
- * Export pdf
+ * Document to pdf
  * @param folderId
  * @param fileId
  */
-export const exportPdf = (folderId: string, fileId: string) => {
+export const documentToPdf = (folderId: string, fileId: string) => {
   const folder = DriveApp.getFolderById(folderId);
   const template = DriveApp.getFileById(fileId);
   const blob = template.getBlob().getAs('application/pdf');
   folder.createFile(blob);
+};
+
+/**
+ * Sheet to pdf
+ * @param ssId
+ * @param folderId
+ * @param fileName
+ */
+export const sheetToPdf = (
+  ssId: string,
+  folderId: string,
+  fileName: string,
+) => {
+  const ss = getSpreadsheet(ssId);
+  if (ss) {
+    const sheet = ss.getActiveSheet();
+    const sheetId = sheet.getSheetId();
+    const token = ScriptApp.getOAuthToken();
+    const url =
+      'https://docs.google.com/spreadsheets/d/' +
+      ssId +
+      '/export?' +
+      'format=pdf' +
+      '&size=A4' +
+      '&scale=4' +
+      '&portrait=true' +
+      '&top_margin=0.70' +
+      '&bottom_margin=0.70' +
+      '&left_margin=0.70' +
+      '&right_margin=0.70' +
+      '&gridlines=false' +
+      '&printnotes=false' +
+      '&horizontal_alignment=CENTER' +
+      '&vertical_alignment=TOP' +
+      '&gid=' +
+      sheetId;
+    const params: any = {
+      method: 'GET',
+      headers: { authorization: 'Bearer ' + token },
+    };
+    const blob = UrlFetchApp.fetch(url, params)
+      .getBlob()
+      .setName(fileName + '.pdf');
+    const folder = DriveApp.getFolderById(folderId);
+    folder.createFile(blob);
+  }
+};
+
+/**
+ * Delete duplicate file
+ * @param folderId
+ * @param fileName
+ * @param isPdf
+ */
+export const deleteDuplicateFile = (
+  folderId: string,
+  fileName: string,
+  isPdf = false,
+) => {
+  const driveApp = DriveApp.getFolderById(folderId);
+  const files = driveApp.getFiles();
+  while (files.hasNext()) {
+    const file = files.next();
+    if (file.getName() === fileName) {
+      file.setTrashed(true);
+    }
+    if (isPdf) {
+      const filesPdf = driveApp.getFilesByName(`${fileName}.pdf`);
+      while (filesPdf.hasNext()) {
+        const filePdf = filesPdf.next();
+        filePdf.setTrashed(true);
+      }
+    }
+  }
 };

@@ -18,3 +18,7 @@ export enum FormatDate {
   'DD-MM-YYYY' = 'DD-MM-YYYY',
   'MM-DD-YYYY' = 'MM-DD-YYYY',
 }
+
+export enum Icon {
+  circle = '●',
+}

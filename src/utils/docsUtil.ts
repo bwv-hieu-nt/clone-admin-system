@@ -11,12 +11,3 @@ export const getDocument = (docId: string) => {
     return false;
   }
 };
-
-/**
- * Format field pattern
- * @param field
- * @returns
- */
-export const formatFieldPattern = (field: string) => {
-  return Utilities.formatString('{{%s}}', field);
-};
