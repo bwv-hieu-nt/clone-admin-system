@@ -9,4 +9,5 @@ export interface IEnvConfig {
   ACCEPTANCE_FORMAT_DOC_ID: string;
   BWJ_CONTRACT_FOLDER_ID: string;
   BILLING_ORDER_ID: string;
+  BILLING_FORMAT_SHEET_ID: string;
 }

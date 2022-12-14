@@ -9,11 +9,15 @@ const COUNT_ROW = 1;
 
 /**
  * Get spreadsheet by id
+ * @param sheetId
  * @returns
  */
-export const getSpreadsheet = () => {
+export const getSpreadsheet = (sheetId?: string) => {
   try {
-    return SpreadsheetApp.openById(getEnvConfig()?.PROJECT_LIST_SHEET_ID || '');
+    if (isEmpty(sheetId)) {
+      sheetId = getEnvConfig()?.PROJECT_LIST_SHEET_ID || '';
+    }
+    return SpreadsheetApp.openById(sheetId || '');
   } catch (err) {
     Logger.log(err);
     return false;
@@ -23,11 +27,13 @@ export const getSpreadsheet = () => {
 /**
  * Get sheet by name sheet
  * @param sheetName
+ * @param sheetId
  * @returns
  */
-export const getSheet = (sheetName?: string) => {
+export const getSheet = (sheetName?: string, sheetId?: string) => {
   try {
-    const spreadsheet: Spreadsheet | undefined | boolean = getSpreadsheet();
+    const spreadsheet: Spreadsheet | undefined | boolean =
+      getSpreadsheet(sheetId);
     if (spreadsheet) {
       const sheet = sheetName
         ? spreadsheet?.getSheetByName(sheetName)
@@ -123,6 +129,16 @@ const sheetDataToObject = (sheetName: string) => {
     headerRows = headerRows.map((item) => {
       return item.replace(/\s+/g, '_').toLowerCase();
     });
+    data.push({
+      row: DefaultRange.rowHeader,
+      data: {},
+    });
+    for (const header in headerRows) {
+      // eslint-disable-next-line no-prototype-builtins
+      if (headerRows.hasOwnProperty(header)) {
+        data[0].data[headerRows[header]] = headerRows[header];
+      }
+    }
     const contentRows = getContentRows(sheetName);
     for (let r = 0; r < contentRows.length; r++) {
       const row = contentRows[r];

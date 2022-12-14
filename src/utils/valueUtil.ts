@@ -60,3 +60,12 @@ export const number = (
 export const toUpperCaseFirstLetter = (val: string): string => {
   return !isEmpty(val) ? val.charAt(0).toUpperCase() + val.slice(1) : val;
 };
+
+/**
+ * Format field pattern
+ * @param field
+ * @returns
+ */
+export const formatFieldPattern = (field: string) => {
+  return Utilities.formatString('{{%s}}', field);
+};

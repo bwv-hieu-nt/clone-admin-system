@@ -8,14 +8,6 @@ export const getDocument = (docId: string) => {
     return DocumentApp.openById(docId);
   } catch (err) {
     Logger.log(err);
+    return false;
   }
-};
-
-/**
- * Format field pattern
- * @param field
- * @returns
- */
-export const formatFieldPattern = (field: string) => {
-  return Utilities.formatString('{{%s}}', field);
 };
