@@ -329,7 +329,7 @@ const handleSheetInvoice = (
     const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
     const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
     if (renewData.length > 0) {
-      // Binding data from sheet to document of content
+      // Binding data from sheet to document of body
       for (let i = 0; i < COUNT_CONTENT; i++) {
         const numberOfCell = DEFAULT_CONTENT + i;
         const cellAcceptanceCode = `${sheetsConstant.CellSheetInvoice.acceptanceCode}${numberOfCell}`;
