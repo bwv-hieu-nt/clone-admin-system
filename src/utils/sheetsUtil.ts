@@ -1,4 +1,3 @@
-import Spreadsheet = GoogleAppsScript.Spreadsheet.Spreadsheet;
 import { DefaultRange } from '../constants/sheets';
 import { ISheetDataObject } from '../interfaces/sheets';
 import { getEnvConfig } from './scriptUtil';
@@ -32,8 +31,10 @@ export const getSpreadsheet = (sheetId?: string) => {
  */
 export const getSheet = (sheetName?: string, sheetId?: string) => {
   try {
-    const spreadsheet: Spreadsheet | undefined | boolean =
-      getSpreadsheet(sheetId);
+    const spreadsheet:
+      | GoogleAppsScript.Spreadsheet.Spreadsheet
+      | undefined
+      | boolean = getSpreadsheet(sheetId);
     if (spreadsheet) {
       const sheet = sheetName
         ? spreadsheet?.getSheetByName(sheetName)
@@ -50,19 +51,24 @@ export const getSheet = (sheetName?: string, sheetId?: string) => {
 /**
  * Get sheet data
  * @param sheetName
+ * @param sheetId
  * @returns
  */
-export const getSheetData = (sheetName: string) => {
-  return sheetDataToObject(sheetName);
+export const getSheetData = (sheetName: string, sheetId?: string) => {
+  return sheetDataToObject(sheetName, sheetId);
 };
 
 /**
  * Get sheet data with header content
  * @param sheetName
+ * @param sheetId
  * @returns
  */
-export const getSheetDataWithHeaderContent = (sheetName: string) => {
-  const data = sheetDataToObject(sheetName);
+export const getSheetDataWithHeaderContent = (
+  sheetName: string,
+  sheetId?: string,
+) => {
+  const data = sheetDataToObject(sheetName, sheetId);
   const headerData = !isEmpty(data) ? data.shift() : [];
   return {
     header: headerData,
@@ -119,10 +125,11 @@ export const getSheetDataGrouByKeyField = (
 /**
  * Sheet data to object
  * @param sheetName
+ * @param sheetId
  * @returns
  */
-const sheetDataToObject = (sheetName: string) => {
-  const sheet = getSheet(sheetName);
+const sheetDataToObject = (sheetName: string, sheetId?: string) => {
+  const sheet = getSheet(sheetName, sheetId);
   const data: ISheetDataObject[] = [];
   if (sheet) {
     let headerRows = getHeaderRows(sheetName)[0];
@@ -161,10 +168,11 @@ const sheetDataToObject = (sheetName: string) => {
 /**
  * Get header row
  * @param sheetName
+ * @param sheetId
  * @returns
  */
-const getHeaderRows = (sheetName: string) => {
-  const sheet = getSheet(sheetName);
+export const getHeaderRows = (sheetName: string, sheetId?: string) => {
+  const sheet = getSheet(sheetName, sheetId);
   let result: any[][] = [];
   if (sheet) {
     result = sheet
@@ -182,10 +190,11 @@ const getHeaderRows = (sheetName: string) => {
 /**
  * Get content row
  * @param sheetName
+ * @param sheetId
  * @returns
  */
-const getContentRows = (sheetName: string) => {
-  const sheet = getSheet(sheetName);
+export const getContentRows = (sheetName: string, sheetId?: string) => {
+  const sheet = getSheet(sheetName, sheetId);
   let result: any[][] = [];
   if (sheet && sheet.getDataRange().getValues().length > 1) {
     result = sheet
