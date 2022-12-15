@@ -1,4 +1,3 @@
-import FolderIterator = GoogleAppsScript.Drive.FolderIterator;
 import { getSpreadsheet } from './sheetsUtil';
 import { isEmpty } from './valueUtil';
 
@@ -37,7 +36,7 @@ export const getDriveFile = (fileId: string) => {
  * @returns
  */
 export const getFolderIdByFolderName = (
-  folders: FolderIterator,
+  folders: GoogleAppsScript.Drive.FolderIterator,
   folderName: string,
 ) => {
   try {
@@ -127,10 +126,8 @@ export const checkAndCreatePathFolder = (
         folderId = renewDriveId;
       }
     }
-    return true;
   } catch (err) {
     Logger.log(err);
-    return '';
   }
 };
 
@@ -180,15 +177,16 @@ export const sheetToPdf = (
       '&vertical_alignment=TOP' +
       '&gid=' +
       sheetId;
-    const params: any = {
-      method: 'GET',
+    const params: GoogleAppsScript.URL_Fetch.URLFetchRequestOptions = {
+      method: 'get',
       headers: { authorization: 'Bearer ' + token },
     };
     const blob = UrlFetchApp.fetch(url, params)
       .getBlob()
       .setName(fileName + '.pdf');
     const folder = DriveApp.getFolderById(folderId);
-    folder.createFile(blob);
+    const newFile = folder.createFile(blob);
+    return newFile.getId();
   }
 };
 

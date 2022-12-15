@@ -15,6 +15,7 @@ import {
 } from '../utils/driveUtil';
 import { getEnvConfig } from '../utils/scriptUtil';
 import {
+  getHeaderRows,
   getSheet,
   getSheetData,
   getSheetDataGrouByKeyField,
@@ -22,10 +23,16 @@ import {
 import {
   formatFieldPattern,
   isEmpty,
+  letterToColumn,
+  mapFieldWithLetter,
   number,
-  numberWithComma,
 } from '../utils/valueUtil';
 
+/**
+ * Handle output
+ * @param formObject
+ * @returns
+ */
 const handleOutput = (formObject: accountingType.IFormData) => {
   const lock = LockService.getScriptLock();
   const response = {
@@ -34,7 +41,6 @@ const handleOutput = (formObject: accountingType.IFormData) => {
   };
   if (lock.tryLock(30000)) {
     try {
-      Logger.log(formObject);
       if (!isEmpty(formObject.target)) {
         const splitTarget = formObject.target.split('/'); // ex: mm/yyyy
         const target = `${splitTarget[1]}/${splitTarget[0]}`;
@@ -107,6 +113,11 @@ const handleOutput = (formObject: accountingType.IFormData) => {
   return response;
 };
 
+/**
+ * Handle document contract
+ * @param data
+ * @param folderId
+ */
 const handleDocumentContract = (
   data: sheetsType.IMainSpreadSheetProjectList & {
     group: sheetsType.ISheetDataObject[];
@@ -180,6 +191,13 @@ const handleDocumentContract = (
   documentToPdf(folderId, newFileId);
 };
 
+/**
+ * Render text of contract price
+ * @param fee
+ * @param billing_date
+ * @param lang
+ * @returns
+ */
 const renderTextOfContractPrice = (
   fee: string,
   billing_date: string,
@@ -196,6 +214,11 @@ const renderTextOfContractPrice = (
   )})`;
 };
 
+/**
+ * Handle document acceptance
+ * @param data
+ * @param folderId
+ */
 const handleDocumentAcceptance = (
   data: sheetsType.IMainSpreadSheetProjectList,
   folderId: string,
@@ -235,6 +258,12 @@ const handleDocumentAcceptance = (
   documentToPdf(folderId, newFileId);
 };
 
+/**
+ * Handle sheet invoice
+ * @param datas
+ * @param target
+ * @param folderId
+ */
 const handleSheetInvoice = (
   datas: sheetsType.ISheetDataObject[],
   target: string,
@@ -272,11 +301,14 @@ const handleSheetInvoice = (
     getEnvConfig()?.BILLING_FORMAT_SHEET_ID || '',
   );
   const fileName = `BWV_Invoice_BWJ_${formatDate(issueDate, 'YYYYMMdd')}`;
+  // Delete duplicate file
   deleteDuplicateFile(folderId, fileName, true);
+  // Make copy template file
   const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
   const newFileId = newFile.getId();
   const sheetInvoice = getSheet('invoice', newFileId);
   if (sheetInvoice) {
+    // Binding data from sheet to document of header
     const cellInvoiceNo = sheetsConstant.CellSheetInvoice.invoiceNo;
     const cellIssueDate = sheetsConstant.CellSheetInvoice.issueDate;
     const cellTermOfPayment = sheetsConstant.CellSheetInvoice.termOfPayment;
@@ -297,6 +329,7 @@ const handleSheetInvoice = (
     const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
     const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
     if (renewData.length > 0) {
+      // Binding data from sheet to document of body
       for (let i = 0; i < COUNT_CONTENT; i++) {
         const numberOfCell = DEFAULT_CONTENT + i;
         const cellAcceptanceCode = `${sheetsConstant.CellSheetInvoice.acceptanceCode}${numberOfCell}`;
@@ -314,15 +347,11 @@ const handleSheetInvoice = (
             .getRange(cellAcceptanceCode)
             .setValue(data.acceptance_code);
           sheetInvoice.getRange(cellProjectName).setValue(data.project_name);
-          sheetInvoice
-            .getRange(cellUnitPrice)
-            .setValue(numberWithComma(data['fee(\\)']));
+          sheetInvoice.getRange(cellUnitPrice).setValue(data['fee(\\)']);
           sheetInvoice
             .getRange(cellPrice)
             .setValue(
-              numberWithComma(
-                data['fee(\\)'] * sheetInvoice.getRange(cellNumber).getValue(),
-              ),
+              data['fee(\\)'] * sheetInvoice.getRange(cellNumber).getValue(),
             );
         } else {
           sheetInvoice.getRange(cellAcceptanceCode).setValue('');
@@ -331,7 +360,33 @@ const handleSheetInvoice = (
           sheetInvoice.getRange(cellPrice).setValue('');
         }
       }
-      sheetToPdf(newFileId, folderId, fileName);
+      SpreadsheetApp.flush();
+      const newPdfFileId = sheetToPdf(newFileId, folderId, fileName);
+      // Update created_iv when export document and pdf completed
+      if (!isEmpty(newFileId) && !isEmpty(newPdfFileId)) {
+        const sheetProjectList = getSheet(
+          sheetsConstant.DefaultSheetName.name,
+          getEnvConfig()?.PROJECT_LIST_SHEET_ID,
+        );
+        if (sheetProjectList) {
+          let headerRows = getHeaderRows(
+            sheetsConstant.DefaultSheetName.name,
+            getEnvConfig()?.PROJECT_LIST_SHEET_ID,
+          )[0];
+          headerRows = headerRows.map((item: any) => {
+            return item.replace(/\s+/g, '_').toLowerCase();
+          });
+          const objFieldOfProjectList = mapFieldWithLetter(headerRows);
+          renewData.map((data) => {
+            sheetProjectList
+              .getRange(
+                data.row,
+                letterToColumn(objFieldOfProjectList.created_iv),
+              )
+              .setValue(commonConstant.Icon.circle);
+          });
+        }
+      }
     }
   }
 };

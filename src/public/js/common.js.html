@@ -43,8 +43,8 @@
      * Prevent form submit
      */
     function preventFormSubmit() {
-      const forms = $('form');
-      for (const i = 0; i < forms.length; i++) {
+      var forms = $('form');
+      for (let i = 0; i < forms.length; i++) {
         $(forms[i]).on('submit', function (event) {
           event.preventDefault();
         });
