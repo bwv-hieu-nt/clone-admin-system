@@ -22,3 +22,9 @@ export enum FormatDate {
 export enum Icon {
   circle = '●',
 }
+
+export enum MessageStatus {
+  success = 0,
+  error = 1,
+  warning = 2,
+}

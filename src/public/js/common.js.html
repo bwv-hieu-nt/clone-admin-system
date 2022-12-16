@@ -1,10 +1,21 @@
 <script>
   $(function () {
     var _common = {};
-    var _messages = {};
+    var _messages = {
+      success: 'Successful processing.',
+      fatalError: 'An error has occurred, please try again.',
+    };
+    var _constants = {
+      statusMessage: {
+        success: 0,
+        error: 1,
+        warning: 2
+      }
+    };
     $.extend(window, {
       _common: _common,
       _messages: _messages,
+      _constants: _constants,
     });
 
     /**
@@ -21,23 +32,37 @@
     _common.showLoader = showLoader;
 
     /**
-     * Show success
-     * @param mess
+     * Show alert result
+     * @param statusMess
+     * @param mess 
      */
-    function showSuccess(mess = null) {
-      alert(mess ? mess : 'Successful processing.');
+    function showAlertResult(statusMess = 0, mess = null) {
+      if (statusMess === _constants.statusMessage.success) {
+        mess = mess ? mess : _messages.success;
+      } else if (statusMess === _constants.statusMessage.warning) {
+        /* empty */
+      } else {
+        console.error(`Error: ${mess}`);
+        mess = mess ? mess : _messages.fatalError;
+      }
+      showFireAlert(statusMess, mess);
     }
-    _common.showSuccess = showSuccess;
+    _common.showAlertResult = showAlertResult;
 
     /**
-     * Show error
-     * @param err 
+     * Show fire alert
+     * @param statusMess
+     * @param mess 
      */
-    function showError(errorMessage = null) {
-      console.error(`Error: ${errorMessage}`);
-      alert('An error has occurred, please try again.');
+    function showFireAlert(statusMess, mess) {
+      const status = Object.keys(_constants.statusMessage)[statusMess];
+      Swal.fire({
+        icon: status,
+        title: status.toUpperCase(),
+        text: mess,
+      });
     }
-    _common.showError = showError;
+    _common.showFireAlert = showFireAlert;
 
     /**
      * Prevent form submit
