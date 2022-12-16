@@ -2,6 +2,7 @@ import {
   commonConstant,
   docsConstant,
   driveConstant,
+  messageContants,
   sheetsConstant,
 } from '../constants';
 import { accountingType, sheetsType } from '../interfaces';
@@ -15,6 +16,8 @@ import {
 } from '../utils/driveUtil';
 import { getEnvConfig } from '../utils/scriptUtil';
 import {
+  disableProtectionSheet,
+  enableProtectionSheet,
   getHeaderRows,
   getSheet,
   getSheetData,
@@ -36,14 +39,17 @@ import {
 const handleOutput = (formObject: accountingType.IFormData) => {
   const lock = LockService.getScriptLock();
   const response = {
-    isSuccess: true,
-    errorMessage: null,
+    message: '',
+    statusMessage: commonConstant.MessageStatus.success,
   };
-  if (lock.tryLock(30000)) {
+  if (lock.tryLock(300000)) {
+    // 3 minutes
     try {
       if (!isEmpty(formObject.target)) {
         const splitTarget = formObject.target.split('/'); // ex: mm/yyyy
         const target = `${splitTarget[1]}/${splitTarget[0]}`;
+        // Enable protection sheet
+        enableProtectionSheet(getEnvConfig()?.PROJECT_LIST_SHEET_ID || '');
         const sheetData = getSheetData(sheetsConstant.DefaultSheetName.name);
         if (sheetData) {
           sheetData.shift();
@@ -101,14 +107,19 @@ const handleOutput = (formObject: accountingType.IFormData) => {
           }
           handleSheetInvoice(sheetDataGroupby, target, billingContainFolderId);
         }
+        // Disable protection sheet
+        disableProtectionSheet(getEnvConfig()?.PROJECT_LIST_SHEET_ID || '');
       }
     } catch (err: any) {
       Logger.log(err);
-      response.isSuccess = false;
-      response.errorMessage = err.message;
+      response.message = err.message;
+      response.statusMessage = commonConstant.MessageStatus.error;
     } finally {
       lock.releaseLock();
     }
+  } else {
+    response.message = messageContants.common.lockExecute;
+    response.statusMessage = commonConstant.MessageStatus.warning;
   }
   return response;
 };

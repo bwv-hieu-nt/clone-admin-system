@@ -12,15 +12,9 @@
 
   function handleComplete(response) {
     _common.showLoader(false);
-    if (response.isSuccess) {
-      setTimeout(function() {
-        _common.showSuccess();
-      }, 500);
-    } else {
-      setTimeout(function() {
-        _common.showError(response.errorMessage);
-      }, 500);
-    }
+    setTimeout(function() {
+      _common.showAlertResult(response.statusMessage, response.message);
+    }, 500);
     $('#target').val('');
   }
 </script>

@@ -208,3 +208,34 @@ export const getContentRows = (sheetName: string, sheetId?: string) => {
   }
   return result;
 };
+
+/**
+ * Enable protection
+ * @param sheetId
+ * @param sheetName
+ */
+export const enableProtectionSheet = (sheetId: string, sheetName?: string) => {
+  const sheet = getSheet(sheetName, sheetId);
+  const protection = sheet?.protect().setDescription('Protected sheet');
+  const effectiveUser = Session.getEffectiveUser();
+  protection?.addEditor(effectiveUser);
+  protection?.removeEditors(protection.getEditors());
+  if (protection?.canDomainEdit()) {
+    protection.setDomainEdit(false);
+  }
+};
+
+/**
+ * Disable protection
+ * @param sheetId
+ * @param sheetName
+ */
+export const disableProtectionSheet = (sheetId: string, sheetName?: string) => {
+  const sheet = getSheet(sheetName, sheetId);
+  const protection = sheet?.getProtections(
+    SpreadsheetApp.ProtectionType.SHEET,
+  )[0];
+  if (protection && protection.canEdit()) {
+    protection.remove();
+  }
+};
