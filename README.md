@@ -100,6 +100,7 @@ Reference link: https://docs.google.com/spreadsheets/d/18O7RduAzHCI4Wx14uS0nOMWm
 | ACCEPTANCE_FORMAT_DOC_ID | ID document     |
 | BWJ_CONTRACT_FOLDER_ID   | ID drive folder |
 | BILLING_ORDER_ID         | ID drive folder |
+| BILLING_FORMAT_SHEET_ID         | ID spreadsheets folder |
 
 
 
