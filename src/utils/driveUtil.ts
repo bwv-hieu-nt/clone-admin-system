@@ -121,7 +121,8 @@ export const checkAndCreatePathFolder = (
       const folders = driveApp.getFolders();
       const renewDriveId = getFolderIdByFolderName(folders, folderName) || '';
       if (isEmpty(renewDriveId)) {
-        driveApp.createFolder(folderName);
+        const newFolder = driveApp.createFolder(folderName);
+        folderId = newFolder.getId();
       } else {
         folderId = renewDriveId;
       }
