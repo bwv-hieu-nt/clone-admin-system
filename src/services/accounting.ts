@@ -42,8 +42,7 @@ const handleOutput = (formObject: accountingType.IFormData) => {
     message: '',
     statusMessage: commonConstant.MessageStatus.success,
   };
-  if (lock.tryLock(300000)) {
-    // 3 minutes
+  if (lock.tryLock(1000)) {
     try {
       if (!isEmpty(formObject.target)) {
         const splitTarget = formObject.target.split('/'); // ex: mm/yyyy
