@@ -107,8 +107,6 @@ const handleOutput = (formObject: accountingType.IFormData) => {
           }
           handleSheetInvoice(sheetDataGroupby, target, billingContainFolderId);
         }
-        // Disable protection sheet
-        disableProtectionSheet(getEnvConfig()?.PROJECT_LIST_SHEET_ID || '');
       }
     } catch (err: any) {
       Logger.log(err);
@@ -121,6 +119,8 @@ const handleOutput = (formObject: accountingType.IFormData) => {
     response.message = messageContants.common.lockExecute;
     response.statusMessage = commonConstant.MessageStatus.warning;
   }
+  // Disable protection sheet
+  disableProtectionSheet(getEnvConfig()?.PROJECT_LIST_SHEET_ID || '');
   return response;
 };
 
