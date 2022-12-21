@@ -106,7 +106,7 @@ Reference link: https://docs.google.com/spreadsheets/d/18O7RduAzHCI4Wx14uS0nOMWm
 
 * Check script properties (environment's variables)
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(Scripts properties will be saved during deployment)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(Script properties will be initialized first in the doGet function (the program will be run in the doGet function) when the web apps are launched)
 
 <img src="./images/script-properties.png"/>
 
