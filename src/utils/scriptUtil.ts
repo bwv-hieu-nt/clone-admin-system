@@ -12,8 +12,8 @@ export const saveScriptProperties = () => {
       CONTRACT_FORMAT_DOC_ID: env.default.CONTRACT_FORMAT_DOC_ID,
       ACCEPTANCE_FORMAT_DOC_ID: env.default.ACCEPTANCE_FORMAT_DOC_ID,
       BWJ_CONTRACT_FOLDER_ID: env.default.BWJ_CONTRACT_FOLDER_ID,
-      BILLING_ORDER_ID: env.default.BILLING_ORDER_ID,
-      BILLING_FORMAT_SHEET_ID: env.default.BILLING_FORMAT_SHEET_ID,
+      BILLING_FOLDER_ID: env.default.BILLING_FOLDER_ID,
+      INVOICE_FORMAT_SHEET_ID: env.default.INVOICE_FORMAT_SHEET_ID,
     });
   } catch (err: any) {
     Logger.log(err);
@@ -36,9 +36,10 @@ export const getEnvConfig = () => {
         scriptProperties.getProperty('ACCEPTANCE_FORMAT_DOC_ID') || '',
       BWJ_CONTRACT_FOLDER_ID:
         scriptProperties.getProperty('BWJ_CONTRACT_FOLDER_ID') || '',
-      BILLING_ORDER_ID: scriptProperties.getProperty('BILLING_ORDER_ID') || '',
-      BILLING_FORMAT_SHEET_ID:
-        scriptProperties.getProperty('BILLING_FORMAT_SHEET_ID') || '',
+      BILLING_FOLDER_ID:
+        scriptProperties.getProperty('BILLING_FOLDER_ID') || '',
+      INVOICE_FORMAT_SHEET_ID:
+        scriptProperties.getProperty('INVOICE_FORMAT_SHEET_ID') || '',
     };
     return config;
   } catch (err: any) {

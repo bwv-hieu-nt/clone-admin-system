@@ -6,16 +6,15 @@ getFileName() {
     return 1
   fi
 
-  if test $1 = "common-dev"; then
-    CONFIG_FILE="clasp.common-dev.json"
-  elif test $1 = "common-stg"; then
-    CONFIG_FILE="clasp.common-stg.json"
-  elif test $1 = "common-prod"; then
-    CONFIG_FILE="clasp.common-prod.json"
-  elif test $1 = "hr-stg"; then
-    CONFIG_FILE="clasp.hr-stg.json"
-  elif test $1 = "hr-prod"; then
-    CONFIG_FILE="clasp.hr-prod.json"
+  if test $1 = "dev"; then
+    CONFIG_FILE="clasp.dev.json";
+    ENV_FILE="dev.env.js";
+  elif test $1 = "stg"; then
+    CONFIG_FILE="clasp.stg.json";
+    ENV_FILE="stg.env.js";
+  elif test $1 = "prod"; then
+    CONFIG_FILE="clasp.prod.json";
+    ENV_FILE="prod.env.js";
   else
     echo "ERROR: Wrong parameter!!"
     return 1
@@ -32,7 +31,13 @@ if test $? -eq 0; then
   echo "Start to release ...."
 
   rm .clasp.json
+  rm "./config/env.js"
+
   cp "./config/${CONFIG_FILE}" .clasp.json
+  cp "./config/${ENV_FILE}" "./config/env.js"
+
+echo ${ENV_FILE}
+return
 
   yarn build
   yarn clasp login

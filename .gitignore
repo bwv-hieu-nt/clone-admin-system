@@ -7,5 +7,10 @@ yarn-debug.log*
 yarn-error.log*
 
 config/env.js
+config/dev.env.js
+config/stg.env.js
+config/prod.env.js
+clasp.prod.json
+clasp.stg.json
 /.clasp.json
 /appsscript.json

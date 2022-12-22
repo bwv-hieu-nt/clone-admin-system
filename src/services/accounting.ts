@@ -75,7 +75,7 @@ const handleOutput = (formObject: accountingType.IFormData) => {
           );
 
           // Get billing contain folder ID
-          const billingFolderId = getEnvConfig()?.BILLING_ORDER_ID;
+          const billingFolderId = getEnvConfig()?.BILLING_FOLDER_ID;
           const billingContainFolderPath =
             formatDate(target, 'YYYY') + '/' + formatDate(target, 'YYYYMM');
           checkAndCreatePathFolder(billingFolderId!, billingContainFolderPath);
@@ -308,7 +308,7 @@ const handleSheetInvoice = (
   const termOfPayment = new Date(issueDate);
   termOfPayment.setMonth(termOfPayment.getMonth() + 1);
   const template = DriveApp.getFileById(
-    getEnvConfig()?.BILLING_FORMAT_SHEET_ID || '',
+    getEnvConfig()?.INVOICE_FORMAT_SHEET_ID || '',
   );
   const fileName = `BWV_Invoice_BWJ_${formatDate(issueDate, 'YYYYMMdd')}`;
   // Delete duplicate file
