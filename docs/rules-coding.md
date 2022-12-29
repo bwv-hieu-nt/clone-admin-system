@@ -9,4 +9,6 @@ Thêm đuôi .html:
 + public/js/cỏe/bootstrap.js.html
 Thêm tag <script> cho file js và <style> cho file css: Tham khảo những file khác
 ```
+- Không sử dụng Utilities.formatDate có sẵn từ GAS, vì sẽ dễ format sai thời gian, hay vào đó hãy sử dụng hàm date2String (src/utils/dateUtil.ts)
+
 Waiting for update...

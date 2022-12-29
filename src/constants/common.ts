@@ -11,12 +11,21 @@ export enum Locales {
 }
 
 export enum FormatDate {
-  'YYYY/MM/DD' = 'YYYY/MM/DD',
-  'DD/MM/YYYY' = 'DD/MM/YYYY',
-  'MM/DD/YYYY' = 'MM/DD/YYYY',
   'YYYY-MM-DD' = 'YYYY-MM-DD',
-  'DD-MM-YYYY' = 'DD-MM-YYYY',
+  'YYYY/MM/DD' = 'YYYY/MM/DD',
+  'YYYYMMDD' = 'YYYYMMDD',
+  'MM/DD/YYYY' = 'MM/DD/YYYY',
   'MM-DD-YYYY' = 'MM-DD-YYYY',
+  'MMDDYYYY' = 'MMDDYYYY',
+  'DD-MM-YYYY' = 'DD-MM-YYYY',
+  'DD/MM/YYYY' = 'DD/MM/YYYY',
+  'DDMMYYYY' = 'DDMMYYYY',
+  'YYYY-MM' = 'YYYY-MM',
+  'YYYY/MM' = 'YYYY/MM',
+  'YYYYMM' = 'YYYYMM',
+  'YYYY' = 'YYYY',
+  'MM' = 'MM',
+  'DD' = 'DD',
 }
 
 export enum Icon {
