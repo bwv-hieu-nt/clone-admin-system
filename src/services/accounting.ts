@@ -6,7 +6,7 @@ import {
   sheetsConstant,
 } from '../constants';
 import { accountingType, sheetsType } from '../interfaces';
-import { dateLocale2String, formatDate } from '../utils/dateUtils';
+import { date2String, dateLocale2String } from '../utils/dateUtil';
 import {
   checkAndCreatePathFolder,
   deleteDuplicateFile,
@@ -62,9 +62,9 @@ const handleOutput = (formObject: accountingType.IFormData) => {
             driveConstant.FolderOfContract.briswell_JP_VN +
             '/' +
             driveConstant.FolderOfContract.FY +
-            formatDate(target, 'YYYY') +
+            date2String(target, 'YYYY') +
             '/' +
-            formatDate(target, 'YYYYMM');
+            date2String(target, 'YYYYMM');
           checkAndCreatePathFolder(
             contractFolderId!,
             contractContainFolderPath,
@@ -77,7 +77,7 @@ const handleOutput = (formObject: accountingType.IFormData) => {
           // Get billing contain folder ID
           const billingFolderId = getEnvConfig()?.BILLING_FOLDER_ID;
           const billingContainFolderPath =
-            formatDate(target, 'YYYY') + '/' + formatDate(target, 'YYYYMM');
+            date2String(target, 'YYYY') + '/' + date2String(target, 'YYYYMM');
           checkAndCreatePathFolder(billingFolderId!, billingContainFolderPath);
           const billingContainFolderId = getFolderIdByPathFolder(
             billingFolderId!,
@@ -90,7 +90,7 @@ const handleOutput = (formObject: accountingType.IFormData) => {
             } = item.data;
             if (
               data.ordered === commonConstant.Icon.circle &&
-              target === formatDate(data.contract_date, 'YYYY/MM')
+              target === date2String(data.contract_date, 'YYYY/MM')
             ) {
               handleDocumentContract(data, contractContainFolderId);
               handleDocumentAcceptance(data, contractContainFolderId);
@@ -214,13 +214,13 @@ const renderTextOfContractPrice = (
   lang = 'vi',
 ) => {
   if (lang === 'en') {
-    return `${number(fee, 'YEN', true)} (as contract fee at ${formatDate(
+    return `${number(fee, 'YEN', true)} (as contract fee at ${date2String(
       billing_date,
     )})`;
   }
-  return `${number(fee, 'Yên', true)} (thanh toán trước ngày ${formatDate(
+  return `${number(fee, 'Yên', true)} (thanh toán trước ngày ${date2String(
     billing_date,
-    'dd/MM/YYYY',
+    'DD/MM/YYYY',
   )})`;
 };
 
@@ -283,7 +283,7 @@ const handleSheetInvoice = (
   datas.map((item: sheetsType.ISheetDataObject) => {
     if (
       item.data.ordered === commonConstant.Icon.circle &&
-      target === formatDate(item.data.billing_date, 'YYYY/MM')
+      target === date2String(item.data.billing_date, 'YYYY/MM')
     ) {
       renewData.push(item);
     }
@@ -291,7 +291,7 @@ const handleSheetInvoice = (
       for (const dataGroup of item.data.group) {
         if (
           dataGroup.data.ordered === commonConstant.Icon.circle &&
-          target === formatDate(dataGroup.data.billing_date, 'YYYY/MM')
+          target === date2String(dataGroup.data.billing_date, 'YYYY/MM')
         ) {
           renewData.push(dataGroup);
         }
@@ -299,18 +299,18 @@ const handleSheetInvoice = (
     }
   });
   const issueDateLastDate = new Date(
-    Number(formatDate(target, 'YYYY')),
-    Number(formatDate(target, 'MM')),
+    Number(date2String(target, 'YYYY')),
+    Number(date2String(target, 'MM')),
     0,
   );
   const issueDate =
-    formatDate(target, 'YYYY/MM') + '/' + issueDateLastDate.getDate();
+    date2String(target, 'YYYY/MM') + '/' + issueDateLastDate.getDate();
   const termOfPayment = new Date(issueDate);
   termOfPayment.setMonth(termOfPayment.getMonth() + 1);
   const template = DriveApp.getFileById(
     getEnvConfig()?.INVOICE_FORMAT_SHEET_ID || '',
   );
-  const fileName = `BWV_Invoice_BWJ_${formatDate(issueDate, 'YYYYMMdd')}`;
+  const fileName = `BWV_Invoice_BWJ_${date2String(issueDate, 'YYYYMMDD')}`;
   // Delete duplicate file
   deleteDuplicateFile(folderId, fileName, true);
   // Make copy template file
@@ -328,14 +328,14 @@ const handleSheetInvoice = (
         sheetInvoice
           .getRange(cellInvoiceNo)
           .getValue()
-          .replace('yyyymmdd', formatDate(issueDate, 'YYYYMMdd')),
+          .replace('yyyymmdd', date2String(issueDate, 'YYYYMMDD')),
       );
     sheetInvoice
       .getRange(cellIssueDate)
-      .setValue(formatDate(issueDate, 'MM/dd/YYYY'));
+      .setValue(date2String(issueDate, 'MM/DD/YYYY'));
     sheetInvoice
       .getRange(cellTermOfPayment)
-      .setValue(formatDate(termOfPayment.toString(), 'MM/dd/YYYY'));
+      .setValue(date2String(termOfPayment.toString(), 'MM/DD/YYYY'));
     const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
     const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
     if (renewData.length > 0) {
@@ -350,7 +350,7 @@ const handleSheetInvoice = (
         if (
           !isEmpty(renewData[i]) &&
           renewData[i].data.ordered === commonConstant.Icon.circle &&
-          target === formatDate(renewData[i].data.billing_date, 'YYYY/MM')
+          target === date2String(renewData[i].data.billing_date, 'YYYY/MM')
         ) {
           const data = renewData[i].data;
           sheetInvoice

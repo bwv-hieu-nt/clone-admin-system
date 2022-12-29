@@ -1,26 +1,6 @@
 import { FormatDate, Locales } from '../constants/common';
 import { IFormatToParts } from '../interfaces/common';
-import { isEmpty } from '../utils/valueUtil';
-
-/**
- * Format date
- * @param date
- * @param format
- * @param timeZone
- * @returns
- */
-export const formatDate = (
-  date: string,
-  format = 'YYYY/MM/dd',
-  timeZone = 'GMT+07',
-): string => {
-  const now = new Date(date);
-  if (now instanceof Date) {
-    return Utilities.formatDate(now, timeZone, format);
-  } else {
-    return '';
-  }
-};
+import { isEmpty } from './valueUtil';
 
 /**
  * Date to string with format by literal
@@ -31,7 +11,12 @@ export const formatDate = (
 export const date2String = (date: string, format = 'YYYY/MM/DD'): string => {
   const locale = 'en';
   const now = !isEmpty(date) ? new Date(date) : new Date();
-  const literal = format.includes('-') ? '-' : '/';
+  let literal = '';
+  if (format.includes('-')) {
+    literal = '-';
+  } else if (format.includes('/')) {
+    literal = '/';
+  }
   const year = new Intl.DateTimeFormat(locale, { year: 'numeric' }).format(now);
   const month = new Intl.DateTimeFormat(locale, { month: '2-digit' }).format(
     now,
@@ -39,14 +24,34 @@ export const date2String = (date: string, format = 'YYYY/MM/DD'): string => {
   const day = new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(now);
   let result = '';
   switch (format) {
-    case FormatDate['YYYY-MM-DD'] || FormatDate['YYYY/MM/DD']:
+    case FormatDate['YYYY-MM-DD']:
+    case FormatDate['YYYY/MM/DD']:
+    case FormatDate['YYYYMMDD']:
       result = `${year}${literal}${month}${literal}${day}`;
       break;
-    case FormatDate['MM-DD-YYYY'] || FormatDate['MM/DD/YYYY']:
+    case FormatDate['MM-DD-YYYY']:
+    case FormatDate['MM/DD/YYYY']:
+    case FormatDate['MMDDYYYY']:
       result = `${month}${literal}${day}${literal}${year}`;
       break;
-    case FormatDate['DD-MM-YYYY'] || FormatDate['DD/MM/YYYY']:
+    case FormatDate['DD-MM-YYYY']:
+    case FormatDate['DD/MM/YYYY']:
+    case FormatDate['DDMMYYYY']:
       result = `${day}${literal}${month}${literal}${year}`;
+      break;
+    case FormatDate['YYYY-MM']:
+    case FormatDate['YYYY/MM']:
+    case FormatDate['YYYYMM']:
+      result = `${year}${literal}${month}`;
+      break;
+    case FormatDate['YYYY']:
+      result = year;
+      break;
+    case FormatDate['MM']:
+      result = month;
+      break;
+    case FormatDate['DD']:
+      result = day;
       break;
   }
   return result;
