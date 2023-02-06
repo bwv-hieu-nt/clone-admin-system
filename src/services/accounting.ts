@@ -158,8 +158,30 @@ const handleDocumentContract = (
         data.delivery_date,
         commonConstant.Locales.vi,
       );
+      if (data.group.length > 0) {
+        for (const group of data.group) {
+          const dataGroup: sheetsType.IMainSpreadSheetProjectList = group.data;
+          dataField =
+            dataField +
+            '\n' +
+            dateLocale2String(
+              dataGroup.delivery_date,
+              commonConstant.Locales.vi,
+            );
+        }
+      }
     } else if (field === 'delivery_date_en') {
       dataField = 'The ' + dateLocale2String(data.delivery_date);
+      if (data.group.length > 0) {
+        for (const group of data.group) {
+          const dataGroup: sheetsType.IMainSpreadSheetProjectList = group.data;
+          dataField =
+            dataField +
+            '\n' +
+            'The ' +
+            dateLocale2String(dataGroup.delivery_date);
+        }
+      }
     } else if (field === 'fee_vn-billing_date_vn') {
       dataField = renderTextOfContractPrice(data['fee(\\)'], data.billing_date);
       if (data.group.length > 0) {
