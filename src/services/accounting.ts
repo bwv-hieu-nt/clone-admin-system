@@ -10,6 +10,7 @@ import { date2String, dateLocale2String } from '../utils/dateUtil';
 import {
   checkAndCreatePathFolder,
   deleteDuplicateFile,
+  deleteFolderByName,
   documentToPdf,
   getFolderIdByPathFolder,
   sheetToPdf,
@@ -90,16 +91,28 @@ const handleOutput = (formObject: accountingType.IFormData) => {
             } = item.data;
             if (
               data.ordered === commonConstant.Icon.circle &&
+              !isEmpty(data.contract_date) &&
               target === date2String(data.contract_date, 'YYYY/MM')
             ) {
-              handleDocumentContract(data, contractContainFolderId);
-              handleDocumentAcceptance(data, contractContainFolderId);
-              if (item.data.group.length > 0) {
-                for (const dataGroup of item.data.group) {
-                  handleDocumentAcceptance(
-                    dataGroup.data,
-                    contractContainFolderId,
-                  );
+              // Refresh folder
+              deleteFolderByName(
+                contractContainFolderId,
+                String(data.project_code),
+              );
+              // Create folder by project_code
+              checkAndCreatePathFolder(
+                contractContainFolderId,
+                String(data.project_code),
+              );
+              const projectCodeFolderId = getFolderIdByPathFolder(
+                contractContainFolderId,
+                String(data.project_code),
+              );
+              handleDocumentContract(data, projectCodeFolderId);
+              handleDocumentAcceptance(data, projectCodeFolderId);
+              if (data.group.length > 0) {
+                for (const dataGroup of data.group) {
+                  handleDocumentAcceptance(dataGroup.data, projectCodeFolderId);
                 }
               }
             }
@@ -139,7 +152,7 @@ const handleDocumentContract = (
     getEnvConfig()?.CONTRACT_FORMAT_DOC_ID || '',
   );
   const fileName = `${data.project_code}-${data.project_name}-Contract`;
-  deleteDuplicateFile(folderId, fileName, true);
+  // deleteDuplicateFile(folderId, fileName, true);
   const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
   const newFileId = newFile.getId();
   const fileToEdit = DocumentApp.openById(newFileId);
@@ -260,7 +273,7 @@ const handleDocumentAcceptance = (
     getEnvConfig()?.ACCEPTANCE_FORMAT_DOC_ID || '',
   );
   const fileName = `${data.acceptance_code}-${data.project_name}-Acceptance`;
-  deleteDuplicateFile(folderId, fileName, true);
+  // deleteDuplicateFile(folderId, fileName, true);
   const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
   const newFileId = newFile.getId();
   const fileToEdit = DocumentApp.openById(newFileId);
@@ -305,6 +318,7 @@ const handleSheetInvoice = (
   datas.map((item: sheetsType.ISheetDataObject) => {
     if (
       item.data.ordered === commonConstant.Icon.circle &&
+      !isEmpty(item.data.billing_date) &&
       target === date2String(item.data.billing_date, 'YYYY/MM')
     ) {
       renewData.push(item);
@@ -313,6 +327,7 @@ const handleSheetInvoice = (
       for (const dataGroup of item.data.group) {
         if (
           dataGroup.data.ordered === commonConstant.Icon.circle &&
+          !isEmpty(item.data.billing_date) &&
           target === date2String(dataGroup.data.billing_date, 'YYYY/MM')
         ) {
           renewData.push(dataGroup);
