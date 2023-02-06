@@ -325,10 +325,16 @@ const handleSheetInvoice = (
     Number(date2String(target, 'MM')),
     0,
   );
-  const issueDate =
-    date2String(target, 'YYYY/MM') + '/' + issueDateLastDate.getDate();
-  const termOfPayment = new Date(issueDate);
-  termOfPayment.setMonth(termOfPayment.getMonth() + 1);
+  const issueDate = date2String(issueDateLastDate.toString(), 'YYYY/MM/DD');
+  const termOfPaymentLastDate = new Date(
+    Number(date2String(issueDate, 'YYYY')),
+    Number(date2String(issueDate, 'MM')) + 1,
+    0,
+  );
+  const termOfPayment = date2String(
+    termOfPaymentLastDate.toString(),
+    'YYYY/MM/DD',
+  );
   const template = DriveApp.getFileById(
     getEnvConfig()?.BILLING_FORMAT_SHEET_ID || '',
   );
@@ -357,7 +363,7 @@ const handleSheetInvoice = (
       .setValue(date2String(issueDate, 'MM/DD/YYYY'));
     sheetInvoice
       .getRange(cellTermOfPayment)
-      .setValue(date2String(termOfPayment.toString(), 'MM/DD/YYYY'));
+      .setValue(date2String(termOfPayment, 'MM/DD/YYYY'));
     const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
     const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
     if (renewData.length > 0) {
