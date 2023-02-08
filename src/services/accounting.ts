@@ -94,25 +94,22 @@ const handleOutput = (formObject: accountingType.IFormData) => {
               !isEmpty(data.contract_date) &&
               target === date2String(data.contract_date, 'YYYY/MM')
             ) {
+              const distFolderName = String(
+                `${data.project_code} ${data.project_name}`,
+              );
               // Refresh folder
-              deleteFolderByName(
+              deleteFolderByName(contractContainFolderId, distFolderName);
+              // Create dist folder
+              checkAndCreatePathFolder(contractContainFolderId, distFolderName);
+              const projectFolderId = getFolderIdByPathFolder(
                 contractContainFolderId,
-                String(data.project_code),
+                distFolderName,
               );
-              // Create folder by project_code
-              checkAndCreatePathFolder(
-                contractContainFolderId,
-                String(data.project_code),
-              );
-              const projectCodeFolderId = getFolderIdByPathFolder(
-                contractContainFolderId,
-                String(data.project_code),
-              );
-              handleDocumentContract(data, projectCodeFolderId);
-              handleDocumentAcceptance(data, projectCodeFolderId);
+              handleDocumentContract(data, projectFolderId);
+              handleDocumentAcceptance(data, projectFolderId);
               if (data.group.length > 0) {
                 for (const dataGroup of data.group) {
-                  handleDocumentAcceptance(dataGroup.data, projectCodeFolderId);
+                  handleDocumentAcceptance(dataGroup.data, projectFolderId);
                 }
               }
             }
