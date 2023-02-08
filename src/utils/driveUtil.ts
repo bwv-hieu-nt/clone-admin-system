@@ -218,3 +218,19 @@ export const deleteDuplicateFile = (
     }
   }
 };
+
+/**
+ * Delete by folder name
+ * @param folderId
+ * @param folderName
+ */
+export const deleteFolderByName = (folderId: string, folderName: string) => {
+  const driveApp = DriveApp.getFolderById(folderId);
+  const folders = driveApp.getFolders();
+  while (folders.hasNext()) {
+    const folder = folders.next();
+    if (folder.getName() === folderName) {
+      folder.setTrashed(true);
+    }
+  }
+};

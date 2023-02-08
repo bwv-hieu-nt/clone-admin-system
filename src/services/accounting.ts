@@ -10,6 +10,7 @@ import { date2String, dateLocale2String } from '../utils/dateUtil';
 import {
   checkAndCreatePathFolder,
   deleteDuplicateFile,
+  deleteFolderByName,
   documentToPdf,
   getFolderIdByPathFolder,
   sheetToPdf,
@@ -90,16 +91,25 @@ const handleOutput = (formObject: accountingType.IFormData) => {
             } = item.data;
             if (
               data.ordered === commonConstant.Icon.circle &&
+              !isEmpty(data.contract_date) &&
               target === date2String(data.contract_date, 'YYYY/MM')
             ) {
-              handleDocumentContract(data, contractContainFolderId);
-              handleDocumentAcceptance(data, contractContainFolderId);
-              if (item.data.group.length > 0) {
-                for (const dataGroup of item.data.group) {
-                  handleDocumentAcceptance(
-                    dataGroup.data,
-                    contractContainFolderId,
-                  );
+              const distFolderName = String(
+                `${data.project_code} ${data.project_name}`,
+              );
+              // Refresh folder
+              deleteFolderByName(contractContainFolderId, distFolderName);
+              // Create dist folder
+              checkAndCreatePathFolder(contractContainFolderId, distFolderName);
+              const projectFolderId = getFolderIdByPathFolder(
+                contractContainFolderId,
+                distFolderName,
+              );
+              handleDocumentContract(data, projectFolderId);
+              handleDocumentAcceptance(data, projectFolderId);
+              if (data.group.length > 0) {
+                for (const dataGroup of data.group) {
+                  handleDocumentAcceptance(dataGroup.data, projectFolderId);
                 }
               }
             }
@@ -139,7 +149,7 @@ const handleDocumentContract = (
     getEnvConfig()?.CONTRACT_FORMAT_DOC_ID || '',
   );
   const fileName = `${data.project_code}-${data.project_name}-Contract`;
-  deleteDuplicateFile(folderId, fileName, true);
+  // deleteDuplicateFile(folderId, fileName, true);
   const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
   const newFileId = newFile.getId();
   const fileToEdit = DocumentApp.openById(newFileId);
@@ -158,8 +168,30 @@ const handleDocumentContract = (
         data.delivery_date,
         commonConstant.Locales.vi,
       );
+      if (data.group.length > 0) {
+        for (const group of data.group) {
+          const dataGroup: sheetsType.IMainSpreadSheetProjectList = group.data;
+          dataField =
+            dataField +
+            '\n' +
+            dateLocale2String(
+              dataGroup.delivery_date,
+              commonConstant.Locales.vi,
+            );
+        }
+      }
     } else if (field === 'delivery_date_en') {
       dataField = 'The ' + dateLocale2String(data.delivery_date);
+      if (data.group.length > 0) {
+        for (const group of data.group) {
+          const dataGroup: sheetsType.IMainSpreadSheetProjectList = group.data;
+          dataField =
+            dataField +
+            '\n' +
+            'The ' +
+            dateLocale2String(dataGroup.delivery_date);
+        }
+      }
     } else if (field === 'fee_vn-billing_date_vn') {
       dataField = renderTextOfContractPrice(data['fee(\\)'], data.billing_date);
       if (data.group.length > 0) {
@@ -238,7 +270,7 @@ const handleDocumentAcceptance = (
     getEnvConfig()?.ACCEPTANCE_FORMAT_DOC_ID || '',
   );
   const fileName = `${data.acceptance_code}-${data.project_name}-Acceptance`;
-  deleteDuplicateFile(folderId, fileName, true);
+  // deleteDuplicateFile(folderId, fileName, true);
   const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
   const newFileId = newFile.getId();
   const fileToEdit = DocumentApp.openById(newFileId);
@@ -283,6 +315,7 @@ const handleSheetInvoice = (
   datas.map((item: sheetsType.ISheetDataObject) => {
     if (
       item.data.ordered === commonConstant.Icon.circle &&
+      !isEmpty(item.data.billing_date) &&
       target === date2String(item.data.billing_date, 'YYYY/MM')
     ) {
       renewData.push(item);
@@ -291,6 +324,7 @@ const handleSheetInvoice = (
       for (const dataGroup of item.data.group) {
         if (
           dataGroup.data.ordered === commonConstant.Icon.circle &&
+          !isEmpty(item.data.billing_date) &&
           target === date2String(dataGroup.data.billing_date, 'YYYY/MM')
         ) {
           renewData.push(dataGroup);
@@ -303,10 +337,16 @@ const handleSheetInvoice = (
     Number(date2String(target, 'MM')),
     0,
   );
-  const issueDate =
-    date2String(target, 'YYYY/MM') + '/' + issueDateLastDate.getDate();
-  const termOfPayment = new Date(issueDate);
-  termOfPayment.setMonth(termOfPayment.getMonth() + 1);
+  const issueDate = date2String(issueDateLastDate.toString(), 'YYYY/MM/DD');
+  const termOfPaymentLastDate = new Date(
+    Number(date2String(issueDate, 'YYYY')),
+    Number(date2String(issueDate, 'MM')) + 1,
+    0,
+  );
+  const termOfPayment = date2String(
+    termOfPaymentLastDate.toString(),
+    'YYYY/MM/DD',
+  );
   const template = DriveApp.getFileById(
     getEnvConfig()?.INVOICE_FORMAT_SHEET_ID || '',
   );
@@ -335,7 +375,7 @@ const handleSheetInvoice = (
       .setValue(date2String(issueDate, 'MM/DD/YYYY'));
     sheetInvoice
       .getRange(cellTermOfPayment)
-      .setValue(date2String(termOfPayment.toString(), 'MM/DD/YYYY'));
+      .setValue(date2String(termOfPayment, 'MM/DD/YYYY'));
     const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
     const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
     if (renewData.length > 0) {
