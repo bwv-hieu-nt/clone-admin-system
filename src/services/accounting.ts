@@ -12,7 +12,6 @@ import {
   deleteDuplicateFile,
   deleteFolderByName,
   documentToPdf,
-  getFolderIdByPathFolder,
   sheetToPdf,
 } from '../utils/driveUtil';
 import { getEnvConfig } from '../utils/scriptUtil';
@@ -43,11 +42,18 @@ const handleOutput = (formObject: accountingType.IFormData) => {
     message: '',
     statusMessage: commonConstant.MessageStatus.success,
   };
-  if (lock.tryLock(1000)) {
+  if (lock.tryLock(10000)) {
     try {
       if (!isEmpty(formObject.target)) {
         const splitTarget = formObject.target.split('/'); // ex: mm/yyyy
-        const target = `${splitTarget[1]}/${splitTarget[0]}`;
+        const targetMonth = splitTarget[0];
+        const targetYear = splitTarget[1];
+        const target = `${targetYear}/${targetMonth}`;
+        let fiscalYear = Number(targetYear);
+        if (Number(targetMonth) < 10) {
+          // ex fiscal range: 10/2022 ~ 09/2023
+          fiscalYear = Number(targetYear) - 1;
+        }
         // Enable protection sheet
         enableProtectionSheet(getEnvConfig()?.PROJECT_LIST_SHEET_ID || '');
         const sheetData = getSheetData(sheetsConstant.DefaultSheetName.name);
@@ -63,14 +69,10 @@ const handleOutput = (formObject: accountingType.IFormData) => {
             driveConstant.FolderOfContract.briswell_JP_VN +
             '/' +
             driveConstant.FolderOfContract.FY +
-            date2String(target, 'YYYY') +
+            fiscalYear +
             '/' +
             date2String(target, 'YYYYMM');
-          checkAndCreatePathFolder(
-            contractFolderId!,
-            contractContainFolderPath,
-          );
-          const contractContainFolderId = getFolderIdByPathFolder(
+          const contractContainFolderId = checkAndCreatePathFolder(
             contractFolderId!,
             contractContainFolderPath,
           );
@@ -79,8 +81,7 @@ const handleOutput = (formObject: accountingType.IFormData) => {
           const billingFolderId = getEnvConfig()?.BILLING_ORDER_ID;
           const billingContainFolderPath =
             date2String(target, 'YYYY') + '/' + date2String(target, 'YYYYMM');
-          checkAndCreatePathFolder(billingFolderId!, billingContainFolderPath);
-          const billingContainFolderId = getFolderIdByPathFolder(
+          const billingContainFolderId = checkAndCreatePathFolder(
             billingFolderId!,
             billingContainFolderPath,
           );
@@ -98,23 +99,22 @@ const handleOutput = (formObject: accountingType.IFormData) => {
                 `${data.project_code} ${data.project_name}`,
               );
               // Refresh folder
-              deleteFolderByName(contractContainFolderId, distFolderName);
+              deleteFolderByName(contractContainFolderId!, distFolderName);
               // Create dist folder
-              checkAndCreatePathFolder(contractContainFolderId, distFolderName);
-              const projectFolderId = getFolderIdByPathFolder(
-                contractContainFolderId,
+              const projectFolderId = checkAndCreatePathFolder(
+                contractContainFolderId!,
                 distFolderName,
               );
-              handleDocumentContract(data, projectFolderId);
-              handleDocumentAcceptance(data, projectFolderId);
+              handleDocumentContract(data, projectFolderId!);
+              handleDocumentAcceptance(data, projectFolderId!);
               if (data.group.length > 0) {
                 for (const dataGroup of data.group) {
-                  handleDocumentAcceptance(dataGroup.data, projectFolderId);
+                  handleDocumentAcceptance(dataGroup.data, projectFolderId!);
                 }
               }
             }
           }
-          handleSheetInvoice(sheetDataGroupby, target, billingContainFolderId);
+          handleSheetInvoice(sheetDataGroupby, target, billingContainFolderId!);
         }
       }
     } catch (err: any) {
@@ -356,29 +356,29 @@ const handleSheetInvoice = (
   // Make copy template file
   const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
   const newFileId = newFile.getId();
-  const sheetInvoice = getSheet('invoice', newFileId);
-  if (sheetInvoice) {
-    // Binding data from sheet to document of header
-    const cellInvoiceNo = sheetsConstant.CellSheetInvoice.invoiceNo;
-    const cellIssueDate = sheetsConstant.CellSheetInvoice.issueDate;
-    const cellTermOfPayment = sheetsConstant.CellSheetInvoice.termOfPayment;
-    sheetInvoice
-      .getRange(cellInvoiceNo)
-      .setValue(
-        sheetInvoice
-          .getRange(cellInvoiceNo)
-          .getValue()
-          .replace('yyyymmdd', date2String(issueDate, 'YYYYMMDD')),
-      );
-    sheetInvoice
-      .getRange(cellIssueDate)
-      .setValue(date2String(issueDate, 'MM/DD/YYYY'));
-    sheetInvoice
-      .getRange(cellTermOfPayment)
-      .setValue(date2String(termOfPayment, 'MM/DD/YYYY'));
-    const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
-    const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
-    if (renewData.length > 0) {
+  if (renewData.length > 0) {
+    const sheetInvoice = getSheet('invoice', newFileId);
+    if (sheetInvoice) {
+      // Binding data from sheet to document of header
+      const cellInvoiceNo = sheetsConstant.CellSheetInvoice.invoiceNo;
+      const cellIssueDate = sheetsConstant.CellSheetInvoice.issueDate;
+      const cellTermOfPayment = sheetsConstant.CellSheetInvoice.termOfPayment;
+      sheetInvoice
+        .getRange(cellInvoiceNo)
+        .setValue(
+          sheetInvoice
+            .getRange(cellInvoiceNo)
+            .getValue()
+            .replace('yyyymmdd', date2String(issueDate, 'YYYYMMDD')),
+        );
+      sheetInvoice
+        .getRange(cellIssueDate)
+        .setValue(date2String(issueDate, 'MM/DD/YYYY'));
+      sheetInvoice
+        .getRange(cellTermOfPayment)
+        .setValue(date2String(termOfPayment, 'MM/DD/YYYY'));
+      const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
+      const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
       // Binding data from sheet to document of body
       for (let i = 0; i < COUNT_CONTENT; i++) {
         const numberOfCell = DEFAULT_CONTENT + i;
