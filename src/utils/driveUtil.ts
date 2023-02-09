@@ -127,6 +127,7 @@ export const checkAndCreatePathFolder = (
         folderId = renewDriveId;
       }
     }
+    return folderId;
   } catch (err) {
     Logger.log(err);
   }
