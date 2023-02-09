@@ -356,29 +356,29 @@ const handleSheetInvoice = (
   // Make copy template file
   const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
   const newFileId = newFile.getId();
-  const sheetInvoice = getSheet('invoice', newFileId);
-  if (sheetInvoice) {
-    // Binding data from sheet to document of header
-    const cellInvoiceNo = sheetsConstant.CellSheetInvoice.invoiceNo;
-    const cellIssueDate = sheetsConstant.CellSheetInvoice.issueDate;
-    const cellTermOfPayment = sheetsConstant.CellSheetInvoice.termOfPayment;
-    sheetInvoice
-      .getRange(cellInvoiceNo)
-      .setValue(
-        sheetInvoice
-          .getRange(cellInvoiceNo)
-          .getValue()
-          .replace('yyyymmdd', date2String(issueDate, 'YYYYMMDD')),
-      );
-    sheetInvoice
-      .getRange(cellIssueDate)
-      .setValue(date2String(issueDate, 'MM/DD/YYYY'));
-    sheetInvoice
-      .getRange(cellTermOfPayment)
-      .setValue(date2String(termOfPayment, 'MM/DD/YYYY'));
-    const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
-    const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
-    if (renewData.length > 0) {
+  if (renewData.length > 0) {
+    const sheetInvoice = getSheet('invoice', newFileId);
+    if (sheetInvoice) {
+      // Binding data from sheet to document of header
+      const cellInvoiceNo = sheetsConstant.CellSheetInvoice.invoiceNo;
+      const cellIssueDate = sheetsConstant.CellSheetInvoice.issueDate;
+      const cellTermOfPayment = sheetsConstant.CellSheetInvoice.termOfPayment;
+      sheetInvoice
+        .getRange(cellInvoiceNo)
+        .setValue(
+          sheetInvoice
+            .getRange(cellInvoiceNo)
+            .getValue()
+            .replace('yyyymmdd', date2String(issueDate, 'YYYYMMDD')),
+        );
+      sheetInvoice
+        .getRange(cellIssueDate)
+        .setValue(date2String(issueDate, 'MM/DD/YYYY'));
+      sheetInvoice
+        .getRange(cellTermOfPayment)
+        .setValue(date2String(termOfPayment, 'MM/DD/YYYY'));
+      const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
+      const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
       // Binding data from sheet to document of body
       for (let i = 0; i < COUNT_CONTENT; i++) {
         const numberOfCell = DEFAULT_CONTENT + i;
