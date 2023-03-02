@@ -20,6 +20,8 @@
       </ul>
     </li>
     <li><a href="#configure-gas-environment">Configure GAS environment</a></li>
+    <li><a href="#deploy-to-staging">Deploy to Staging</a></li>
+    <li><a href="#deploy-to-production">Deploy to Production</a></li>
     <li><a href="#advanced">Advanced</a></li>
     <li><a href="#documentation">Documentation</a></li>
   </ol>
@@ -128,11 +130,14 @@ Reference link: https://docs.google.com/spreadsheets/d/18O7RduAzHCI4Wx14uS0nOMWm
 5. Set the branch name to the "Description" text box. Choose the "User accessing the web app" in "Execute as" text box and "anyone with Google account" in "Who has access" text box. You will get the URL of Admin system site.
 6. Access the Admin system site. After that, the property settings in the project on GAS are updated.
 
-## Deploy to Prodution
+## Deploy to Production
+
 1. Confirm the files of the "/config/clasp.prod.json" and "/config/prod.env.js". These are exchanged ".clasp.json" and "/config/env.js".
 2. Implement "sh script-release.sh prod". Need to login to Google while deploying.
 
 The steps from No3 are the same as the "Deploy to Staging".
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Advanced
 ### Using Es6 with Apps Script
