@@ -142,7 +142,8 @@ export const documentToPdf = (folderId: string, fileId: string) => {
   const folder = DriveApp.getFolderById(folderId);
   const template = DriveApp.getFileById(fileId);
   const blob = template.getBlob().getAs('application/pdf');
-  folder.createFile(blob);
+  const newFile = folder.createFile(blob);
+  return newFile.getId();
 };
 
 /**

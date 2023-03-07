@@ -13,6 +13,7 @@ export interface IMainSpreadSheetProjectList {
   'branch_code': string | number;
   'acceptance_code': string;
   'ordered'?: string;
+  'created_contract'?: string;
   'created_iv'?: string;
   'contract_date': string;
   'delivery_date': string;
