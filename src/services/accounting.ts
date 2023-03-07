@@ -90,49 +90,63 @@ const handleOutput = (formObject: accountingType.IFormData) => {
               } = item.data;
               if (
                 data.ordered === commonConstant.Icon.circle &&
-                data.created_contract !== commonConstant.Icon.circle &&
                 !isEmpty(data.contract_date) &&
                 target === date2String(data.contract_date, 'YYYY/MM')
               ) {
-                const distFolderName = String(
-                  `${data.project_code} ${data.project_name}`,
-                );
-                // Refresh folder
-                deleteFolderByName(contractContainFolderId!, distFolderName);
-                // Create dist folder
-                const projectFolderId = checkAndCreatePathFolder(
-                  contractContainFolderId!,
-                  distFolderName,
-                );
-                const fileContract = handleDocumentContract(
-                  data,
-                  projectFolderId!,
-                );
-                const fileAcceptance = handleDocumentAcceptance(
-                  data,
-                  projectFolderId!,
-                );
-                if (
-                  !isEmpty(fileContract.newFileId) &&
-                  !isEmpty(fileContract.newPdfFileId) &&
-                  !isEmpty(fileAcceptance.newFileId) &&
-                  !isEmpty(fileAcceptance.newPdfFileId)
-                ) {
-                  updateStatusCreatedContract(Number(item.row));
-                }
+                const isCreatedContract =
+                  data.created_contract !== commonConstant.Icon.circle ?? false;
+                let countStatusCreatedContract = 0;
                 if (data.group.length > 0) {
                   for (const dataGroup of data.group) {
-                    const fileAcceptance = handleDocumentAcceptance(
-                      dataGroup.data,
-                      projectFolderId!,
-                    );
                     if (
-                      !isEmpty(fileContract.newFileId) &&
-                      !isEmpty(fileContract.newPdfFileId) &&
-                      !isEmpty(fileAcceptance.newFileId) &&
-                      !isEmpty(fileAcceptance.newPdfFileId)
+                      dataGroup.data.created_contract !==
+                      commonConstant.Icon.circle
                     ) {
-                      updateStatusCreatedContract(Number(dataGroup.row));
+                      countStatusCreatedContract++;
+                    }
+                  }
+                }
+                if (isCreatedContract && countStatusCreatedContract !== 0) {
+                  const distFolderName = String(
+                    `${data.project_code} ${data.project_name}`,
+                  );
+                  // Refresh folder
+                  deleteFolderByName(contractContainFolderId!, distFolderName);
+                  // Create dist folder
+                  const projectFolderId = checkAndCreatePathFolder(
+                    contractContainFolderId!,
+                    distFolderName,
+                  );
+                  const fileContract = handleDocumentContract(
+                    data,
+                    projectFolderId!,
+                  );
+                  const fileAcceptance = handleDocumentAcceptance(
+                    data,
+                    projectFolderId!,
+                  );
+                  if (
+                    !isEmpty(fileContract.newFileId) &&
+                    !isEmpty(fileContract.newPdfFileId) &&
+                    !isEmpty(fileAcceptance.newFileId) &&
+                    !isEmpty(fileAcceptance.newPdfFileId)
+                  ) {
+                    updateStatusCreatedContract(Number(item.row));
+                  }
+                  if (data.group.length > 0) {
+                    for (const dataGroup of data.group) {
+                      const fileAcceptance = handleDocumentAcceptance(
+                        dataGroup.data,
+                        projectFolderId!,
+                      );
+                      if (
+                        !isEmpty(fileContract.newFileId) &&
+                        !isEmpty(fileContract.newPdfFileId) &&
+                        !isEmpty(fileAcceptance.newFileId) &&
+                        !isEmpty(fileAcceptance.newPdfFileId)
+                      ) {
+                        updateStatusCreatedContract(Number(dataGroup.row));
+                      }
                     }
                   }
                 }
