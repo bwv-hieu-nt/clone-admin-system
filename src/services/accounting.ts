@@ -1,4 +1,5 @@
 import {
+  accountingConstant,
   commonConstant,
   docsConstant,
   driveConstant,
@@ -44,8 +45,10 @@ const handleOutput = (formObject: accountingType.IFormData) => {
   };
   if (lock.tryLock(10000)) {
     try {
-      if (!isEmpty(formObject.target)) {
-        const splitTarget = formObject.target.split('/'); // ex: mm/yyyy
+      const frmTarget: string = formObject.target;
+      const frmDocument: string = formObject.document;
+      if (!isEmpty(frmTarget)) {
+        const splitTarget = frmTarget.split('/'); // ex: mm/yyyy
         const targetMonth = splitTarget[0];
         const targetYear = splitTarget[1];
         const target = `${targetYear}/${targetMonth}`;
@@ -63,58 +66,72 @@ const handleOutput = (formObject: accountingType.IFormData) => {
             sheetData,
             'project_code',
           );
-          // Get contract contain folder ID
-          const contractFolderId = getEnvConfig()?.BWJ_CONTRACT_FOLDER_ID;
-          const contractContainFolderPath =
-            driveConstant.FolderOfContract.briswell_JP_VN +
-            '/' +
-            driveConstant.FolderOfContract.FY +
-            fiscalYear +
-            '/' +
-            date2String(target, 'YYYYMM');
-          const contractContainFolderId = checkAndCreatePathFolder(
-            contractFolderId!,
-            contractContainFolderPath,
-          );
-
-          // Get billing contain folder ID
-          const billingFolderId = getEnvConfig()?.BILLING_FOLDER_ID;
-          const billingContainFolderPath =
-            date2String(target, 'YYYY') + '/' + date2String(target, 'YYYYMM');
-          const billingContainFolderId = checkAndCreatePathFolder(
-            billingFolderId!,
-            billingContainFolderPath,
-          );
-
-          for (const item of sheetDataGroupby) {
-            const data: sheetsType.IMainSpreadSheetProjectList & {
-              group: sheetsType.ISheetDataObject[];
-            } = item.data;
-            if (
-              data.ordered === commonConstant.Icon.circle &&
-              !isEmpty(data.contract_date) &&
-              target === date2String(data.contract_date, 'YYYY/MM')
-            ) {
-              const distFolderName = String(
-                `${data.project_code} ${data.project_name}`,
-              );
-              // Refresh folder
-              deleteFolderByName(contractContainFolderId!, distFolderName);
-              // Create dist folder
-              const projectFolderId = checkAndCreatePathFolder(
-                contractContainFolderId!,
-                distFolderName,
-              );
-              handleDocumentContract(data, projectFolderId!);
-              handleDocumentAcceptance(data, projectFolderId!);
-              if (data.group.length > 0) {
-                for (const dataGroup of data.group) {
-                  handleDocumentAcceptance(dataGroup.data, projectFolderId!);
+          // Create contracts & acceptances
+          if (
+            frmDocument === accountingConstant.Documents.both ||
+            frmDocument === accountingConstant.Documents.contact
+          ) {
+            // Get contract contain folder ID
+            const contractFolderId = getEnvConfig()?.BWJ_CONTRACT_FOLDER_ID;
+            const contractContainFolderPath =
+              driveConstant.FolderOfContract.briswell_JP_VN +
+              '/' +
+              driveConstant.FolderOfContract.FY +
+              fiscalYear +
+              '/' +
+              date2String(target, 'YYYYMM');
+            const contractContainFolderId = checkAndCreatePathFolder(
+              contractFolderId!,
+              contractContainFolderPath,
+            );
+            for (const item of sheetDataGroupby) {
+              const data: sheetsType.IMainSpreadSheetProjectList & {
+                group: sheetsType.ISheetDataObject[];
+              } = item.data;
+              if (
+                data.ordered === commonConstant.Icon.circle &&
+                !isEmpty(data.contract_date) &&
+                target === date2String(data.contract_date, 'YYYY/MM')
+              ) {
+                const distFolderName = String(
+                  `${data.project_code} ${data.project_name}`,
+                );
+                // Refresh folder
+                deleteFolderByName(contractContainFolderId!, distFolderName);
+                // Create dist folder
+                const projectFolderId = checkAndCreatePathFolder(
+                  contractContainFolderId!,
+                  distFolderName,
+                );
+                handleDocumentContract(data, projectFolderId!);
+                handleDocumentAcceptance(data, projectFolderId!);
+                if (data.group.length > 0) {
+                  for (const dataGroup of data.group) {
+                    handleDocumentAcceptance(dataGroup.data, projectFolderId!);
+                  }
                 }
               }
             }
           }
-          handleSheetInvoice(sheetDataGroupby, target, billingContainFolderId!);
+          // Create invoice
+          if (
+            frmDocument === accountingConstant.Documents.both ||
+            frmDocument === accountingConstant.Documents.iv
+          ) {
+            // Get billing contain folder ID
+            const billingFolderId = getEnvConfig()?.BILLING_FOLDER_ID;
+            const billingContainFolderPath =
+              date2String(target, 'YYYY') + '/' + date2String(target, 'YYYYMM');
+            const billingContainFolderId = checkAndCreatePathFolder(
+              billingFolderId!,
+              billingContainFolderPath,
+            );
+            handleSheetInvoice(
+              sheetDataGroupby,
+              target,
+              billingContainFolderId!,
+            );
+          }
         }
       }
     } catch (err: any) {
