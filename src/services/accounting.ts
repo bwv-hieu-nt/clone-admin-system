@@ -69,7 +69,7 @@ const handleOutput = (formObject: accountingType.IFormData) => {
           // Create contracts & acceptances
           if (
             frmDocument === accountingConstant.Documents.both ||
-            frmDocument === accountingConstant.Documents.contact
+            frmDocument === accountingConstant.Documents.contract
           ) {
             // Get contract contain folder ID
             const contractFolderId = getEnvConfig()?.BWJ_CONTRACT_FOLDER_ID;
@@ -90,6 +90,7 @@ const handleOutput = (formObject: accountingType.IFormData) => {
               } = item.data;
               if (
                 data.ordered === commonConstant.Icon.circle &&
+                data.created_contract !== commonConstant.Icon.circle &&
                 !isEmpty(data.contract_date) &&
                 target === date2String(data.contract_date, 'YYYY/MM')
               ) {
@@ -103,11 +104,36 @@ const handleOutput = (formObject: accountingType.IFormData) => {
                   contractContainFolderId!,
                   distFolderName,
                 );
-                handleDocumentContract(data, projectFolderId!);
-                handleDocumentAcceptance(data, projectFolderId!);
+                const fileContract = handleDocumentContract(
+                  data,
+                  projectFolderId!,
+                );
+                const fileAcceptance = handleDocumentAcceptance(
+                  data,
+                  projectFolderId!,
+                );
+                if (
+                  !isEmpty(fileContract.newFileId) &&
+                  !isEmpty(fileContract.newPdfFileId) &&
+                  !isEmpty(fileAcceptance.newFileId) &&
+                  !isEmpty(fileAcceptance.newPdfFileId)
+                ) {
+                  updateStatusCreatedContract(Number(item.row));
+                }
                 if (data.group.length > 0) {
                   for (const dataGroup of data.group) {
-                    handleDocumentAcceptance(dataGroup.data, projectFolderId!);
+                    const fileAcceptance = handleDocumentAcceptance(
+                      dataGroup.data,
+                      projectFolderId!,
+                    );
+                    if (
+                      !isEmpty(fileContract.newFileId) &&
+                      !isEmpty(fileContract.newPdfFileId) &&
+                      !isEmpty(fileAcceptance.newFileId) &&
+                      !isEmpty(fileAcceptance.newPdfFileId)
+                    ) {
+                      updateStatusCreatedContract(Number(dataGroup.row));
+                    }
                   }
                 }
               }
@@ -247,7 +273,11 @@ const handleDocumentContract = (
     docBody.replaceText(formatFieldPattern(field), dataField);
   }
   fileToEdit.saveAndClose();
-  documentToPdf(folderId, newFileId);
+  const newPdfFileId = documentToPdf(folderId, newFileId);
+  return {
+    newFileId: newFileId,
+    newPdfFileId: newPdfFileId,
+  };
 };
 
 /**
@@ -314,7 +344,11 @@ const handleDocumentAcceptance = (
     docBody.replaceText(formatFieldPattern(field), dataField);
   }
   fileToEdit.saveAndClose();
-  documentToPdf(folderId, newFileId);
+  const newPdfFileId = documentToPdf(folderId, newFileId);
+  return {
+    newFileId: newFileId,
+    newPdfFileId: newPdfFileId,
+  };
 };
 
 /**
@@ -455,6 +489,30 @@ const handleSheetInvoice = (
         }
       }
     }
+  }
+};
+
+/**
+ * Update status created contract
+ * @param row
+ */
+const updateStatusCreatedContract = (row: number) => {
+  const sheetProjectList = getSheet(
+    sheetsConstant.DefaultSheetName.name,
+    getEnvConfig()?.PROJECT_LIST_SHEET_ID,
+  );
+  if (sheetProjectList) {
+    let headerRows = getHeaderRows(
+      sheetsConstant.DefaultSheetName.name,
+      getEnvConfig()?.PROJECT_LIST_SHEET_ID,
+    )[0];
+    headerRows = headerRows.map((item: any) => {
+      return item.replace(/\s+/g, '_').toLowerCase();
+    });
+    const objFieldOfProjectList = mapFieldWithLetter(headerRows);
+    sheetProjectList
+      .getRange(row, letterToColumn(objFieldOfProjectList.created_contract))
+      .setValue(commonConstant.Icon.circle);
   }
 };
 
