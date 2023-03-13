@@ -95,18 +95,23 @@ const handleOutput = (formObject: accountingType.IFormData) => {
               ) {
                 const isCreatedContract =
                   data.created_contract !== commonConstant.Icon.circle ?? false;
-                let countStatusCreatedContract = 0;
+                let isSubCreatedContract = true;
                 if (data.group.length > 0) {
-                  for (const dataGroup of data.group) {
+                  for (
+                    let dtGroup = 0;
+                    dtGroup < data.group.length;
+                    dtGroup++
+                  ) {
                     if (
-                      dataGroup.data.created_contract !==
+                      data.group[dtGroup].data.created_contract ===
                       commonConstant.Icon.circle
                     ) {
-                      countStatusCreatedContract++;
+                      isSubCreatedContract = false;
+                      break;
                     }
                   }
                 }
-                if (isCreatedContract && countStatusCreatedContract !== 0) {
+                if (isCreatedContract && isSubCreatedContract) {
                   const distFolderName = String(
                     `${data.project_code} ${data.project_name}`,
                   );
