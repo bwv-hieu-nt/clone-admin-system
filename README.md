@@ -74,7 +74,6 @@ yarn clasp create [scriptTitle]
 4. Set environment. Get script file then replace in .clasp.json
 * **Dev**: 1LI9CJ31alYXZwhnsB8fwvn6tNpFKUEHeGCpVR4L-Jq7K1Nasbn4czLYn
 * **Multi(Hieu)**: 1FMX5hgw7vagUo-lYqhW3fYnBgamgem4kMwogQDjGkD1DPONbD_ScausK
-* **Multi(Sang)**:
 
 ### Run scripts
 1. After run git commit/push, lint-staged and husky detect files are not formatted

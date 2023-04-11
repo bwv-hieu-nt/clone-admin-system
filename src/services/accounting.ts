@@ -457,6 +457,8 @@ const handleSheetInvoice = (
         const cellUnitPrice = `${sheetsConstant.CellSheetInvoice.unitPrice}${numberOfCell}`;
         const cellNumber = `${sheetsConstant.CellSheetInvoice.number}${numberOfCell}`;
         const cellPrice = `${sheetsConstant.CellSheetInvoice.price}${numberOfCell}`;
+        const cellNumOrder = `${sheetsConstant.CellSheetInvoice.numOrder}${numberOfCell}`;
+        const cellUnit = `${sheetsConstant.CellSheetInvoice.unit}${numberOfCell}`;
         if (
           !isEmpty(renewData[i]) &&
           renewData[i].data.ordered === commonConstant.Icon.circle &&
@@ -478,6 +480,9 @@ const handleSheetInvoice = (
           sheetInvoice.getRange(cellProjectName).setValue('');
           sheetInvoice.getRange(cellUnitPrice).setValue('');
           sheetInvoice.getRange(cellPrice).setValue('');
+          sheetInvoice.getRange(cellNumOrder).setValue('');
+          sheetInvoice.getRange(cellNumber).setValue('');
+          sheetInvoice.getRange(cellUnit).setValue('');
         }
       }
       SpreadsheetApp.flush();
