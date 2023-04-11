@@ -16,9 +16,11 @@ export enum CellSheetInvoice {
   invoiceNo = 'AB1',
   issueDate = 'AB13:AG13',
   termOfPayment = 'AB14:AG14',
+  numOrder = 'B',
   acceptanceCode = 'C',
   projectName = 'H',
   unitPrice = 'R',
   number = 'V',
+  unit = 'Z',
   price = 'AB',
 }
