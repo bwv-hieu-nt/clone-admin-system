@@ -7,7 +7,12 @@ import {
   sheetsConstant,
 } from '../constants';
 import { accountingType, sheetsType } from '../interfaces';
-import { date2String, dateLocale2String } from '../utils/dateUtil';
+import {
+  date2String,
+  dateLocale2String,
+  isHoliday,
+  isWeekend,
+} from '../utils/dateUtil';
 import {
   checkAndCreatePathFolder,
   deleteDuplicateFile,
@@ -382,6 +387,8 @@ const handleSheetInvoice = (
   folderId: string,
 ) => {
   const renewData: sheetsType.ISheetDataObject[] = [];
+  const lstBillingDate: Date[] = [];
+  let maxBillingDate: Date | null = null;
   datas.map((item: sheetsType.ISheetDataObject) => {
     if (
       item.data.ordered === commonConstant.Icon.circle &&
@@ -389,6 +396,9 @@ const handleSheetInvoice = (
       target === date2String(item.data.billing_date, 'YYYY/MM')
     ) {
       renewData.push(item);
+      lstBillingDate.push(
+        new Date(date2String(item.data.billing_date, 'YYYY-MM-DD')),
+      );
     }
     if (item.data.group.length > 0) {
       for (const dataGroup of item.data.group) {
@@ -398,21 +408,37 @@ const handleSheetInvoice = (
           target === date2String(dataGroup.data.billing_date, 'YYYY/MM')
         ) {
           renewData.push(dataGroup);
+          lstBillingDate.push(
+            new Date(date2String(dataGroup.data.billing_date, 'YYYY-MM-DD')),
+          );
         }
       }
     }
   });
-  const issueDateLastDate = new Date(
-    Number(date2String(target, 'YYYY')),
-    Number(date2String(target, 'MM')),
-    0,
+  maxBillingDate = lstBillingDate.reduce(
+    (max, current) => (current > max ? current : max),
+    lstBillingDate[0],
   );
-  const issueDate = date2String(issueDateLastDate.toString(), 'YYYY/MM/DD');
-  const termOfPaymentLastDate = new Date(
+  const issueDate = date2String(maxBillingDate.toString(), 'YYYY/MM/DD');
+  let termOfPaymentLastDate = new Date(
     Number(date2String(issueDate, 'YYYY')),
     Number(date2String(issueDate, 'MM')) + 1,
     0,
   );
+  if (isWeekend(termOfPaymentLastDate) || isHoliday(termOfPaymentLastDate)) {
+    let termDate = termOfPaymentLastDate.getDate();
+    if (termOfPaymentLastDate.getDay() === 0) {
+      termDate = termDate - 2;
+    }
+    if (termOfPaymentLastDate.getDay() === 6) {
+      termDate = termDate - 1;
+    }
+    termOfPaymentLastDate = new Date(
+      termOfPaymentLastDate.getFullYear(),
+      termOfPaymentLastDate.getMonth(),
+      termDate,
+    );
+  }
   const termOfPayment = date2String(
     termOfPaymentLastDate.toString(),
     'YYYY/MM/DD',
