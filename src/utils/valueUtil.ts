@@ -32,7 +32,7 @@ export const numberWithComma = (val: string | number): string | number => {
  */
 export const number = (
   value: string | number,
-  isCurrency = '￥',
+  isCurrency = '¥',
   isSpace = false,
 ): string => {
   if (isEmpty(value)) {
@@ -43,7 +43,7 @@ export const number = (
   const temp = numberWithComma(value);
   let result = '';
   if (String(temp).length > 0) {
-    if (isCurrency === '￥') {
+    if (isCurrency === '¥') {
       result = `${prefix}${space}${temp}`;
     } else {
       result = `${temp}${space}${prefix}`;

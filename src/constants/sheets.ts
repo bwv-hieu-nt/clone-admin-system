@@ -7,9 +7,16 @@ export enum DefaultSheetName {
   name = 'Sheet1',
 }
 
+export enum DefaultSheetInvoiceName {
+  default = 'Invoice',
+  startPage = 'Invoice-StartPage',
+  endPage = 'Invoice-EndPage',
+}
+
 export enum DefaultContentSheetInvoice {
   value = 19,
   count = 15,
+  numberOfBreakLine = 33,
 }
 
 export enum CellSheetInvoice {

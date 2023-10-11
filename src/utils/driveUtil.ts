@@ -154,9 +154,13 @@ export const documentToPdf = (folderId: string, fileId: string) => {
  */
 export const sheetToPdf = (
   ssId: string,
-  folderId: string,
   fileName: string,
+  folderId?: string,
 ) => {
+  const result = {
+    blob: null,
+    pdfFileId: '',
+  };
   const ss = getSpreadsheet(ssId);
   if (ss) {
     const sheet = ss.getActiveSheet();
@@ -187,9 +191,15 @@ export const sheetToPdf = (
     const blob = UrlFetchApp.fetch(url, params)
       .getBlob()
       .setName(fileName + '.pdf');
-    const folder = DriveApp.getFolderById(folderId);
-    const newFile = folder.createFile(blob);
-    return newFile.getId();
+    if (blob) {
+      (<any>result).blob = blob;
+      if (folderId) {
+        const folder = DriveApp.getFolderById(folderId);
+        const newFile = folder.createFile(blob);
+        result.pdfFileId = newFile.getId();
+      }
+    }
+    return result;
   }
 };
 
@@ -235,4 +245,40 @@ export const deleteFolderByName = (folderId: string, folderName: string) => {
       folder.setTrashed(true);
     }
   }
+};
+
+export const mergePDFs = async (
+  idsPdf: Array<string>,
+  fileName: string,
+  folderId: string,
+) => {
+  // Retrieve PDF data.
+  const data = idsPdf.map(
+    (id) => new Uint8Array(DriveApp.getFileById(id).getBlob().getBytes()),
+  );
+
+  // Merge PDFs.
+  const cdnjs = 'https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js';
+  eval(UrlFetchApp.fetch(cdnjs).getContentText()); // Load pdf-lib
+
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  //@ts-ignore
+  const pdfDoc = await PDFLib.PDFDocument.create();
+  for (let i = 0; i < data.length; i++) {
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    //@ts-ignore
+    const pdfData = await PDFLib.PDFDocument.load(data[i]);
+    const pages = await pdfDoc.copyPages(
+      pdfData,
+      [...Array(pdfData.getPageCount())].map((_, i) => i),
+    );
+    pages.forEach((page: any) => pdfDoc.addPage(page));
+  }
+  const bytes = await pdfDoc.save();
+
+  const folder = DriveApp.getFolderById(folderId);
+  const newFile = folder.createFile(
+    Utilities.newBlob([...new Int8Array(bytes)], MimeType.PDF, fileName),
+  );
+  return newFile.getId();
 };
