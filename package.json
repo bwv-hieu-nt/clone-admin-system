@@ -15,7 +15,7 @@
     "open": "yarn clasp open",
     "lint": "eslint \"src/**/*.ts\"",
     "prettier": "prettier --check \"src/**/*.ts\"",
-    "test": "yarn lint && yarn prettier",
+    "test": "yarn prettier && yarn lint",
     "format": "prettier --write \"src/**/*.ts\" \"src/**/*.ts\"",
     "lint:fix": "eslint --fix \"src/**/*.ts\"",
     "lint-staged": "lint-staged",

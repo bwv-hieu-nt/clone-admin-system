@@ -18,6 +18,7 @@ import {
   deleteDuplicateFile,
   deleteFolderByName,
   documentToPdf,
+  mergePDFs,
   sheetToPdf,
 } from '../utils/driveUtil';
 import { getEnvConfig } from '../utils/scriptUtil';
@@ -452,67 +453,112 @@ const handleSheetInvoice = (
   // Make copy template file
   const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
   const newFileId = newFile.getId();
-  if (renewData.length > 0) {
-    const sheetInvoice = getSheet('invoice', newFileId);
+  const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
+  const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
+  const NUM_BREAK_LINE =
+    sheetsConstant.DefaultContentSheetInvoice.numberOfBreakLine;
+  const countData = renewData.length > 15 ? COUNT_CONTENT * 2 : COUNT_CONTENT;
+  if (countData > 0) {
+    const sheetInvoice = getSheet(
+      sheetsConstant.DefaultSheetInvoiceName.default,
+      newFileId,
+    );
+    const sheetInvoiceStartPage = getSheet(
+      sheetsConstant.DefaultSheetInvoiceName.startPage,
+      newFileId,
+    );
+    const sheetInvoiceEndPage = getSheet(
+      sheetsConstant.DefaultSheetInvoiceName.endPage,
+      newFileId,
+    );
     if (sheetInvoice) {
       // Binding data from sheet to document of header
-      const cellInvoiceNo = sheetsConstant.CellSheetInvoice.invoiceNo;
-      const cellIssueDate = sheetsConstant.CellSheetInvoice.issueDate;
-      const cellTermOfPayment = sheetsConstant.CellSheetInvoice.termOfPayment;
-      sheetInvoice
-        .getRange(cellInvoiceNo)
-        .setValue(
-          sheetInvoice
-            .getRange(cellInvoiceNo)
-            .getValue()
-            .replace('yyyymmdd', date2String(issueDate, 'YYYYMMDD')),
-        );
-      sheetInvoice
-        .getRange(cellIssueDate)
-        .setValue(date2String(issueDate, 'MM/DD/YYYY'));
-      sheetInvoice
-        .getRange(cellTermOfPayment)
-        .setValue(date2String(termOfPayment, 'MM/DD/YYYY'));
-      const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
-      const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
-      // Binding data from sheet to document of body
-      for (let i = 0; i < COUNT_CONTENT; i++) {
-        const numberOfCell = DEFAULT_CONTENT + i;
-        const cellAcceptanceCode = `${sheetsConstant.CellSheetInvoice.acceptanceCode}${numberOfCell}`;
-        const cellProjectName = `${sheetsConstant.CellSheetInvoice.projectName}${numberOfCell}`;
-        const cellUnitPrice = `${sheetsConstant.CellSheetInvoice.unitPrice}${numberOfCell}`;
-        const cellNumber = `${sheetsConstant.CellSheetInvoice.number}${numberOfCell}`;
-        const cellPrice = `${sheetsConstant.CellSheetInvoice.price}${numberOfCell}`;
-        const cellNumOrder = `${sheetsConstant.CellSheetInvoice.numOrder}${numberOfCell}`;
-        const cellUnit = `${sheetsConstant.CellSheetInvoice.unit}${numberOfCell}`;
-        if (
-          !isEmpty(renewData[i]) &&
-          renewData[i].data.ordered === commonConstant.Icon.circle &&
-          target === date2String(renewData[i].data.billing_date, 'YYYY/MM')
+      handleInvoiceHeader(sheetInvoice, issueDate, termOfPayment);
+      if (countData > 15) {
+        handleInvoiceHeader(sheetInvoiceStartPage!, issueDate, termOfPayment);
+        handleInvoiceHeader(sheetInvoiceEndPage!, issueDate, termOfPayment);
+      }
+      // Insert row for sheet Invoice when data > 15 lines
+      if (countData > 15) {
+        let idxRowInsert = COUNT_CONTENT + 1;
+        for (
+          let countCellMaxLength = NUM_BREAK_LINE;
+          countCellMaxLength < NUM_BREAK_LINE + COUNT_CONTENT;
+          countCellMaxLength++
         ) {
-          const data = renewData[i].data;
+          const sourceRange = sheetInvoice.getRange(
+            `B${countCellMaxLength}:AG${countCellMaxLength}`,
+          );
+          sheetInvoice.insertRowAfter(countCellMaxLength);
+          const countCellMaxLengthInsert = countCellMaxLength + 1;
+          const targetRange = sheetInvoice.getRange(
+            `B${countCellMaxLengthInsert}:AG${countCellMaxLengthInsert}`,
+          );
+          sourceRange.copyValuesToRange(
+            sheetInvoice,
+            targetRange.getColumn(),
+            targetRange.getLastColumn(),
+            targetRange.getRow(),
+            targetRange.getLastRow(),
+          );
+          sourceRange.copyFormatToRange(
+            sheetInvoice,
+            targetRange.getColumn(),
+            targetRange.getLastColumn(),
+            targetRange.getRow(),
+            targetRange.getLastRow(),
+          );
           sheetInvoice
-            .getRange(cellAcceptanceCode)
-            .setValue(data.acceptance_code);
-          sheetInvoice.getRange(cellProjectName).setValue(data.project_name);
-          sheetInvoice.getRange(cellUnitPrice).setValue(data['fee(\\)']);
-          sheetInvoice
-            .getRange(cellPrice)
-            .setValue(
-              data['fee(\\)'] * sheetInvoice.getRange(cellNumber).getValue(),
-            );
-        } else {
-          sheetInvoice.getRange(cellAcceptanceCode).setValue('');
-          sheetInvoice.getRange(cellProjectName).setValue('');
-          sheetInvoice.getRange(cellUnitPrice).setValue('');
-          sheetInvoice.getRange(cellPrice).setValue('');
-          sheetInvoice.getRange(cellNumOrder).setValue('');
-          sheetInvoice.getRange(cellNumber).setValue('');
-          sheetInvoice.getRange(cellUnit).setValue('');
+            .getRange(`B${countCellMaxLengthInsert}`)
+            .setValue(idxRowInsert);
+          idxRowInsert++;
         }
       }
+      // Binding data from sheet to document of body
+      let indexRow = 1;
+      for (let i = 0; i < countData; i++) {
+        const numberOfCell = DEFAULT_CONTENT + i;
+        handleInvoiceBody(sheetInvoice, i, renewData, target, numberOfCell);
+        if (countData > 15) {
+          if (indexRow <= 15) {
+            handleInvoiceBody(
+              sheetInvoiceStartPage!,
+              i,
+              renewData,
+              target,
+              numberOfCell,
+            );
+          } else {
+            const resetIdx = indexRow - 1 - COUNT_CONTENT;
+            const numberOfCellEndPage = DEFAULT_CONTENT + resetIdx;
+            handleInvoiceBody(
+              sheetInvoiceEndPage!,
+              i,
+              renewData,
+              target,
+              numberOfCellEndPage,
+            );
+          }
+        }
+        indexRow++;
+      }
       SpreadsheetApp.flush();
-      const newPdfFileId = sheetToPdf(newFileId, folderId, fileName);
+      let newPdfFileId;
+      if (countData > 15) {
+        newPdfFileId = combineSpreadSheetToPdf(newFileId, fileName, folderId);
+      } else {
+        const resultToPdf = sheetToPdf(newFileId, fileName, folderId);
+        newPdfFileId = resultToPdf?.pdfFileId;
+      }
+      // Clean another Invoice sheet
+      const newSheet = SpreadsheetApp.openById(newFileId);
+      for (const sheet of newSheet.getSheets()) {
+        if (
+          sheet.getName() !== sheetsConstant.DefaultSheetInvoiceName.default
+        ) {
+          newSheet.deleteSheet(sheet);
+        }
+      }
       // Update created_iv when export document and pdf completed
       if (!isEmpty(newFileId) && !isEmpty(newPdfFileId)) {
         const sheetProjectList = getSheet(
@@ -564,6 +610,186 @@ const updateStatusCreatedContract = (row: number) => {
       .getRange(row, letterToColumn(objFieldOfProjectList.created_contract))
       .setValue(commonConstant.Icon.circle);
   }
+};
+
+/**
+ * Handle invoice header
+ * @param sheetInvoice
+ * @param issueDate
+ * @param termOfPayment
+ */
+const handleInvoiceHeader = (
+  sheetInvoice: GoogleAppsScript.Spreadsheet.Sheet,
+  issueDate: string,
+  termOfPayment: string,
+) => {
+  const cellInvoiceNo = sheetsConstant.CellSheetInvoice.invoiceNo;
+  const cellIssueDate = sheetsConstant.CellSheetInvoice.issueDate;
+  const cellTermOfPayment = sheetsConstant.CellSheetInvoice.termOfPayment;
+  sheetInvoice
+    .getRange(cellInvoiceNo)
+    .setValue(
+      sheetInvoice
+        .getRange(cellInvoiceNo)
+        .getValue()
+        .replace('yyyymmdd', date2String(issueDate, 'YYYYMMDD')),
+    );
+  if (
+    sheetInvoice.getSheetName() !==
+    sheetsConstant.DefaultSheetInvoiceName.endPage
+  ) {
+    sheetInvoice
+      .getRange(cellIssueDate)
+      .setValue(date2String(issueDate, 'MM/DD/YYYY'));
+    sheetInvoice
+      .getRange(cellTermOfPayment)
+      .setValue(date2String(termOfPayment, 'MM/DD/YYYY'));
+  }
+};
+
+/**
+ * Handle invoice body
+ * @param sheetInvoice
+ * @param idxRow
+ * @param renewData
+ * @param target
+ * @param numberOfCell
+ */
+const handleInvoiceBody = (
+  sheetInvoice: GoogleAppsScript.Spreadsheet.Sheet,
+  idxRow: number,
+  renewData: any,
+  target: string,
+  numberOfCell: number,
+) => {
+  const cellMappings = {
+    acceptanceCode: `C${numberOfCell}`,
+    projectName: `H${numberOfCell}`,
+    unitPrice: `R${numberOfCell}`,
+    number: `V${numberOfCell}`,
+    price: `AB${numberOfCell}`,
+    numOrder: `B${numberOfCell}`,
+    unit: `Z${numberOfCell}`,
+  };
+
+  const data = renewData[idxRow]?.data;
+  const isOrdered =
+    data?.ordered === '●' &&
+    target === date2String(data?.billing_date, 'YYYY/MM');
+
+  const setCellValue = (cell: string, value: any) => {
+    return sheetInvoice.getRange(cell).setValue(value);
+  };
+
+  if (isOrdered) {
+    setCellValue(cellMappings.acceptanceCode, data.acceptance_code);
+    setCellValue(cellMappings.projectName, data.project_name);
+    setCellValue(cellMappings.unitPrice, data['fee(\\)']);
+
+    const numberValue = sheetInvoice.getRange(cellMappings.number).getValue();
+    setCellValue(cellMappings.price, data['fee(\\)'] * numberValue);
+
+    const subTotal = renewData.reduce(
+      (accumulator: number, currentValue: any) => {
+        return Math.ceil(accumulator + currentValue.data['fee(\\)']);
+      },
+      0,
+    );
+
+    const sheetName = sheetInvoice.getSheetName();
+    if (
+      sheetName === sheetsConstant.DefaultSheetInvoiceName.endPage ||
+      sheetName === sheetsConstant.DefaultSheetInvoiceName.default
+    ) {
+      const cellSubtotalInRow =
+        sheetName === sheetsConstant.DefaultSheetInvoiceName.endPage
+          ? 'AB34'
+          : 'AB49';
+      const cellSubtotal =
+        sheetName === sheetsConstant.DefaultSheetInvoiceName.endPage
+          ? 'AB37'
+          : 'AB52';
+      const cellTotal =
+        sheetName === sheetsConstant.DefaultSheetInvoiceName.endPage
+          ? 'AB39'
+          : 'AB54';
+      setCellValue(`B${numberOfCell}`, idxRow + 1);
+      setCellValue(cellSubtotalInRow, subTotal).setNumberFormat('¥#,##0');
+      setCellValue(cellSubtotal, subTotal).setNumberFormat('¥#,##0');
+      setCellValue(cellTotal, subTotal).setNumberFormat('¥#,##0');
+    }
+
+    if (
+      sheetName === sheetsConstant.DefaultSheetInvoiceName.startPage ||
+      sheetName === sheetsConstant.DefaultSheetInvoiceName.default
+    ) {
+      setCellValue('B13', subTotal).setNumberFormat('¥#,##0');
+    }
+  } else {
+    for (const cell of Object.values(cellMappings)) {
+      setCellValue(cell, '');
+    }
+  }
+};
+
+/**
+ * Combine spread sheet to pdf
+ * @param fileId
+ * @param fileName
+ * @param folderId
+ */
+const combineSpreadSheetToPdf = (
+  fileId: string,
+  fileName: string,
+  folderId: string,
+) => {
+  const sourceSheetStartPage = getSheet(
+    sheetsConstant.DefaultSheetInvoiceName.startPage,
+    fileId,
+  );
+  const sourceSheetEndPage = getSheet(
+    sheetsConstant.DefaultSheetInvoiceName.endPage,
+    fileId,
+  );
+
+  const createAndConvertSheetToPdf = (
+    sourceSheet: GoogleAppsScript.Spreadsheet.Sheet | null,
+  ) => {
+    if (!sourceSheet) return null;
+
+    const newSpreadsheet = SpreadsheetApp.create(sourceSheet.getName());
+    const newSheet = newSpreadsheet.getSheets()[0];
+    const newSpreadsheetId = newSpreadsheet.getId();
+    sourceSheet.copyTo(newSpreadsheet);
+    newSpreadsheet.deleteSheet(newSheet);
+
+    const resultToPdf = sheetToPdf(
+      newSpreadsheetId,
+      sourceSheet.getName(),
+      folderId,
+    );
+    const pdfFileId = resultToPdf?.pdfFileId;
+
+    if (pdfFileId) {
+      DriveApp.getFileById(newSpreadsheetId).setTrashed(true);
+      DriveApp.getFileById(pdfFileId).setTrashed(true);
+    }
+
+    return pdfFileId;
+  };
+
+  const pdfFileIdStartPage = createAndConvertSheetToPdf(sourceSheetStartPage);
+  const pdfFileIdEndPage = createAndConvertSheetToPdf(sourceSheetEndPage);
+
+  if (pdfFileIdStartPage && pdfFileIdEndPage) {
+    return mergePDFs(
+      [pdfFileIdStartPage, pdfFileIdEndPage],
+      fileName,
+      folderId,
+    );
+  }
+
+  return null;
 };
 
 global.handleOutput = handleOutput;
