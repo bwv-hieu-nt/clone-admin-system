@@ -389,7 +389,7 @@ const handleSheetInvoice = (
 ) => {
   const renewData: sheetsType.ISheetDataObject[] = [];
   const lstBillingDate: Date[] = [];
-  let maxBillingDate: Date | null = null;
+  let maxBillingDate: Date | string = '';
   datas.map((item: sheetsType.ISheetDataObject) => {
     if (
       item.data.ordered === commonConstant.Icon.circle &&
@@ -416,172 +416,186 @@ const handleSheetInvoice = (
       }
     }
   });
-  maxBillingDate = lstBillingDate.reduce(
-    (max, current) => (current > max ? current : max),
-    lstBillingDate[0],
-  );
-  const issueDate = date2String(maxBillingDate.toString(), 'YYYY/MM/DD');
-  let termOfPaymentLastDate = new Date(
-    Number(date2String(issueDate, 'YYYY')),
-    Number(date2String(issueDate, 'MM')) + 1,
-    0,
-  );
-  if (isWeekend(termOfPaymentLastDate) || isHoliday(termOfPaymentLastDate)) {
-    let termDate = termOfPaymentLastDate.getDate();
-    if (termOfPaymentLastDate.getDay() === 0) {
-      termDate = termDate - 2;
-    }
-    if (termOfPaymentLastDate.getDay() === 6) {
-      termDate = termDate - 1;
-    }
-    termOfPaymentLastDate = new Date(
-      termOfPaymentLastDate.getFullYear(),
-      termOfPaymentLastDate.getMonth(),
-      termDate,
+  if (renewData.length > 0) {
+    maxBillingDate = lstBillingDate.reduce(
+      (max, current) => (current > max ? current : max),
+      lstBillingDate[0],
     );
-  }
-  const termOfPayment = date2String(
-    termOfPaymentLastDate.toString(),
-    'YYYY/MM/DD',
-  );
-  const template = DriveApp.getFileById(
-    getEnvConfig()?.INVOICE_FORMAT_SHEET_ID || '',
-  );
-  const fileName = `BWV_Invoice_BWJ_${date2String(issueDate, 'YYYYMMDD')}`;
-  // Delete duplicate file
-  deleteDuplicateFile(folderId, fileName, true);
-  // Make copy template file
-  const newFile = template.makeCopy(fileName, DriveApp.getFolderById(folderId));
-  const newFileId = newFile.getId();
-  const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
-  const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
-  const NUM_BREAK_LINE =
-    sheetsConstant.DefaultContentSheetInvoice.numberOfBreakLine;
-  const countData = renewData.length > 15 ? COUNT_CONTENT * 2 : COUNT_CONTENT;
-  if (countData > 0) {
-    const sheetInvoice = getSheet(
-      sheetsConstant.DefaultSheetInvoiceName.default,
-      newFileId,
-    );
-    const sheetInvoiceStartPage = getSheet(
-      sheetsConstant.DefaultSheetInvoiceName.startPage,
-      newFileId,
-    );
-    const sheetInvoiceEndPage = getSheet(
-      sheetsConstant.DefaultSheetInvoiceName.endPage,
-      newFileId,
-    );
-    if (sheetInvoice) {
-      // Binding data from sheet to document of header
-      handleInvoiceHeader(sheetInvoice, issueDate, termOfPayment);
-      if (countData > 15) {
-        handleInvoiceHeader(sheetInvoiceStartPage!, issueDate, termOfPayment);
-        handleInvoiceHeader(sheetInvoiceEndPage!, issueDate, termOfPayment);
-      }
-      // Insert row for sheet Invoice when data > 15 lines
-      if (countData > 15) {
-        let idxRowInsert = COUNT_CONTENT + 1;
-        for (
-          let countCellMaxLength = NUM_BREAK_LINE;
-          countCellMaxLength < NUM_BREAK_LINE + COUNT_CONTENT;
-          countCellMaxLength++
-        ) {
-          const sourceRange = sheetInvoice.getRange(
-            `B${countCellMaxLength}:AG${countCellMaxLength}`,
-          );
-          sheetInvoice.insertRowAfter(countCellMaxLength);
-          const countCellMaxLengthInsert = countCellMaxLength + 1;
-          const targetRange = sheetInvoice.getRange(
-            `B${countCellMaxLengthInsert}:AG${countCellMaxLengthInsert}`,
-          );
-          sourceRange.copyValuesToRange(
-            sheetInvoice,
-            targetRange.getColumn(),
-            targetRange.getLastColumn(),
-            targetRange.getRow(),
-            targetRange.getLastRow(),
-          );
-          sourceRange.copyFormatToRange(
-            sheetInvoice,
-            targetRange.getColumn(),
-            targetRange.getLastColumn(),
-            targetRange.getRow(),
-            targetRange.getLastRow(),
-          );
-          sheetInvoice
-            .getRange(`B${countCellMaxLengthInsert}`)
-            .setValue(idxRowInsert);
-          idxRowInsert++;
+    const issueDate = !isEmpty(maxBillingDate)
+      ? date2String(maxBillingDate.toString(), 'YYYY/MM/DD')
+      : '';
+    let termOfPaymentLastDate: Date | string = '';
+    let termOfPayment: Date | string = '';
+    if (!isEmpty(issueDate)) {
+      termOfPaymentLastDate = new Date(
+        Number(date2String(issueDate, 'YYYY')),
+        Number(date2String(issueDate, 'MM')) + 1,
+        0,
+      );
+      if (
+        isWeekend(termOfPaymentLastDate) ||
+        isHoliday(termOfPaymentLastDate)
+      ) {
+        let termDate = termOfPaymentLastDate.getDate();
+        if (termOfPaymentLastDate.getDay() === 0) {
+          termDate = termDate - 2;
         }
+        if (termOfPaymentLastDate.getDay() === 6) {
+          termDate = termDate - 1;
+        }
+        termOfPaymentLastDate = new Date(
+          termOfPaymentLastDate.getFullYear(),
+          termOfPaymentLastDate.getMonth(),
+          termDate,
+        );
       }
-      // Binding data from sheet to document of body
-      let indexRow = 1;
-      for (let i = 0; i < countData; i++) {
-        const numberOfCell = DEFAULT_CONTENT + i;
-        handleInvoiceBody(sheetInvoice, i, renewData, target, numberOfCell);
+      termOfPayment = date2String(
+        termOfPaymentLastDate.toString(),
+        'YYYY/MM/DD',
+      );
+    }
+    const template = DriveApp.getFileById(
+      getEnvConfig()?.INVOICE_FORMAT_SHEET_ID || '',
+    );
+    const fileName = `BWV_Invoice_BWJ_${date2String(issueDate, 'YYYYMMDD')}`;
+    // Delete duplicate file
+    deleteDuplicateFile(folderId, fileName, true);
+    // Make copy template file
+    const newFile = template.makeCopy(
+      fileName,
+      DriveApp.getFolderById(folderId),
+    );
+    const newFileId = newFile.getId();
+    const DEFAULT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.value;
+    const COUNT_CONTENT = sheetsConstant.DefaultContentSheetInvoice.count;
+    const NUM_BREAK_LINE =
+      sheetsConstant.DefaultContentSheetInvoice.numberOfBreakLine;
+    const countData = renewData.length > 15 ? COUNT_CONTENT * 2 : COUNT_CONTENT;
+    if (countData > 0) {
+      const sheetInvoice = getSheet(
+        sheetsConstant.DefaultSheetInvoiceName.default,
+        newFileId,
+      );
+      const sheetInvoiceStartPage = getSheet(
+        sheetsConstant.DefaultSheetInvoiceName.startPage,
+        newFileId,
+      );
+      const sheetInvoiceEndPage = getSheet(
+        sheetsConstant.DefaultSheetInvoiceName.endPage,
+        newFileId,
+      );
+      if (sheetInvoice) {
+        // Binding data from sheet to document of header
+        handleInvoiceHeader(sheetInvoice, issueDate, termOfPayment);
         if (countData > 15) {
-          if (indexRow <= 15) {
-            handleInvoiceBody(
-              sheetInvoiceStartPage!,
-              i,
-              renewData,
-              target,
-              numberOfCell,
+          handleInvoiceHeader(sheetInvoiceStartPage!, issueDate, termOfPayment);
+          handleInvoiceHeader(sheetInvoiceEndPage!, issueDate, termOfPayment);
+        }
+        // Insert row for sheet Invoice when data > 15 lines
+        if (countData > 15) {
+          let idxRowInsert = COUNT_CONTENT + 1;
+          for (
+            let countCellMaxLength = NUM_BREAK_LINE;
+            countCellMaxLength < NUM_BREAK_LINE + COUNT_CONTENT;
+            countCellMaxLength++
+          ) {
+            const sourceRange = sheetInvoice.getRange(
+              `B${countCellMaxLength}:AG${countCellMaxLength}`,
             );
-          } else {
-            const resetIdx = indexRow - 1 - COUNT_CONTENT;
-            const numberOfCellEndPage = DEFAULT_CONTENT + resetIdx;
-            handleInvoiceBody(
-              sheetInvoiceEndPage!,
-              i,
-              renewData,
-              target,
-              numberOfCellEndPage,
+            sheetInvoice.insertRowAfter(countCellMaxLength);
+            const countCellMaxLengthInsert = countCellMaxLength + 1;
+            const targetRange = sheetInvoice.getRange(
+              `B${countCellMaxLengthInsert}:AG${countCellMaxLengthInsert}`,
             );
+            sourceRange.copyValuesToRange(
+              sheetInvoice,
+              targetRange.getColumn(),
+              targetRange.getLastColumn(),
+              targetRange.getRow(),
+              targetRange.getLastRow(),
+            );
+            sourceRange.copyFormatToRange(
+              sheetInvoice,
+              targetRange.getColumn(),
+              targetRange.getLastColumn(),
+              targetRange.getRow(),
+              targetRange.getLastRow(),
+            );
+            sheetInvoice
+              .getRange(`B${countCellMaxLengthInsert}`)
+              .setValue(idxRowInsert);
+            idxRowInsert++;
           }
         }
-        indexRow++;
-      }
-      SpreadsheetApp.flush();
-      let newPdfFileId;
-      if (countData > 15) {
-        newPdfFileId = combineSpreadSheetToPdf(newFileId, fileName, folderId);
-      } else {
-        const resultToPdf = sheetToPdf(newFileId, fileName, folderId);
-        newPdfFileId = resultToPdf?.pdfFileId;
-      }
-      // Clean another Invoice sheet
-      const newSheet = SpreadsheetApp.openById(newFileId);
-      for (const sheet of newSheet.getSheets()) {
-        if (
-          sheet.getName() !== sheetsConstant.DefaultSheetInvoiceName.default
-        ) {
-          newSheet.deleteSheet(sheet);
+        // Binding data from sheet to document of body
+        let indexRow = 1;
+        for (let i = 0; i < countData; i++) {
+          const numberOfCell = DEFAULT_CONTENT + i;
+          handleInvoiceBody(sheetInvoice, i, renewData, target, numberOfCell);
+          if (countData > 15) {
+            if (indexRow <= 15) {
+              handleInvoiceBody(
+                sheetInvoiceStartPage!,
+                i,
+                renewData,
+                target,
+                numberOfCell,
+              );
+            } else {
+              const resetIdx = indexRow - 1 - COUNT_CONTENT;
+              const numberOfCellEndPage = DEFAULT_CONTENT + resetIdx;
+              handleInvoiceBody(
+                sheetInvoiceEndPage!,
+                i,
+                renewData,
+                target,
+                numberOfCellEndPage,
+              );
+            }
+          }
+          indexRow++;
         }
-      }
-      // Update created_iv when export document and pdf completed
-      if (!isEmpty(newFileId) && !isEmpty(newPdfFileId)) {
-        const sheetProjectList = getSheet(
-          sheetsConstant.DefaultSheetName.name,
-          getEnvConfig()?.PROJECT_LIST_SHEET_ID,
-        );
-        if (sheetProjectList) {
-          let headerRows = getHeaderRows(
+        SpreadsheetApp.flush();
+        let newPdfFileId;
+        if (countData > 15) {
+          newPdfFileId = combineSpreadSheetToPdf(newFileId, fileName, folderId);
+        } else {
+          const resultToPdf = sheetToPdf(newFileId, fileName, folderId);
+          newPdfFileId = resultToPdf?.pdfFileId;
+        }
+        // Clean another Invoice sheet
+        const newSheet = SpreadsheetApp.openById(newFileId);
+        for (const sheet of newSheet.getSheets()) {
+          if (
+            sheet.getName() !== sheetsConstant.DefaultSheetInvoiceName.default
+          ) {
+            newSheet.deleteSheet(sheet);
+          }
+        }
+        // Update created_iv when export document and pdf completed
+        if (!isEmpty(newFileId) && !isEmpty(newPdfFileId)) {
+          const sheetProjectList = getSheet(
             sheetsConstant.DefaultSheetName.name,
             getEnvConfig()?.PROJECT_LIST_SHEET_ID,
-          )[0];
-          headerRows = headerRows.map((item: any) => {
-            return item.replace(/\s+/g, '_').toLowerCase();
-          });
-          const objFieldOfProjectList = mapFieldWithLetter(headerRows);
-          renewData.map((data) => {
-            sheetProjectList
-              .getRange(
-                data.row,
-                letterToColumn(objFieldOfProjectList.created_iv),
-              )
-              .setValue(commonConstant.Icon.circle);
-          });
+          );
+          if (sheetProjectList) {
+            let headerRows = getHeaderRows(
+              sheetsConstant.DefaultSheetName.name,
+              getEnvConfig()?.PROJECT_LIST_SHEET_ID,
+            )[0];
+            headerRows = headerRows.map((item: any) => {
+              return item.replace(/\s+/g, '_').toLowerCase();
+            });
+            const objFieldOfProjectList = mapFieldWithLetter(headerRows);
+            renewData.map((data) => {
+              sheetProjectList
+                .getRange(
+                  data.row,
+                  letterToColumn(objFieldOfProjectList.created_iv),
+                )
+                .setValue(commonConstant.Icon.circle);
+            });
+          }
         }
       }
     }
