@@ -715,18 +715,9 @@ const handleInvoiceBody = (
       sheetName === sheetsConstant.DefaultSheetInvoiceName.endPage ||
       sheetName === sheetsConstant.DefaultSheetInvoiceName.default
     ) {
-      const cellSubtotalInRow =
-        sheetName === sheetsConstant.DefaultSheetInvoiceName.endPage
-          ? 'AB34'
-          : 'AB49';
-      const cellSubtotal =
-        sheetName === sheetsConstant.DefaultSheetInvoiceName.endPage
-          ? 'AB37'
-          : 'AB52';
-      const cellTotal =
-        sheetName === sheetsConstant.DefaultSheetInvoiceName.endPage
-          ? 'AB39'
-          : 'AB54';
+      const cellSubtotalInRow = 'AB34';
+      const cellSubtotal = 'AB37';
+      const cellTotal = 'AB39';
       setCellValue(`B${numberOfCell}`, idxRow + 1);
       setCellValue(cellSubtotalInRow, subTotal).setNumberFormat('¥#,##0');
       setCellValue(cellSubtotal, subTotal).setNumberFormat('¥#,##0');
